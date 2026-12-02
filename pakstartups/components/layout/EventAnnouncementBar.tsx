@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import posthog from "posthog-js";
+import { Megaphone, X } from "lucide-react";
+import { track } from "@/lib/analytics";
 import {
   getAnnouncementEvent,
   type EventItem,
@@ -40,9 +41,8 @@ function captureAnnouncementEvent(
   name: "event_announcement_clicked" | "event_announcement_dismissed",
   event: EventItem,
 ) {
-  posthog.capture(name, {
+  track(name, {
     event_id: event.id,
-    event_title: event.title,
     is_featured: event.isFeatured,
     announcement_priority: event.announcementPriority ?? 0,
     source: "global_header",
@@ -104,16 +104,11 @@ export default function EventAnnouncementBar() {
   return (
     <aside
       aria-label="Upcoming event announcement"
-      className="border-b border-white/15 bg-[#0f5238] text-white"
+      className="border-b border-white/15 bg-emerald-deep text-white"
     >
-      <div className="mx-auto flex min-h-11 w-full max-w-8xl flex-wrap items-center justify-center gap-x-3 gap-y-1 px-4 py-2 text-center text-xs sm:px-8 sm:text-sm">
-        <span
-          aria-hidden="true"
-          className="material-symbols-outlined shrink-0 text-[18px]"
-        >
-          campaign
-        </span>
-        <span className="shrink-0 font-extrabold uppercase tracking-[0.14em] text-[#b4ef9d]">
+      <div className="mx-auto flex min-h-11 w-full max-w-6xl flex-wrap items-center justify-center gap-x-3 gap-y-1 px-4 py-2 text-center text-xs sm:px-8 sm:text-sm">
+        <Megaphone aria-hidden="true" className="h-4 w-4 shrink-0" />
+        <span className="shrink-0 font-semibold text-mint">
           Upcoming event
         </span>
         <span className="hidden text-white/50 sm:inline" aria-hidden="true">
@@ -131,7 +126,7 @@ export default function EventAnnouncementBar() {
           onClick={() =>
             captureAnnouncementEvent("event_announcement_clicked", event)
           }
-          className="min-h-9 rounded-md px-2 py-2 font-extrabold underline decoration-[#b4ef9d] decoration-2 underline-offset-4 transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white motion-reduce:transition-none"
+          className="min-h-9 rounded-md px-2 py-2 font-semibold underline decoration-mint decoration-2 underline-offset-4 transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white motion-reduce:transition-none"
         >
           View event
         </Link>
@@ -141,12 +136,7 @@ export default function EventAnnouncementBar() {
           aria-label="Dismiss this event announcement for 24 hours"
           className="ml-0 inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-white/80 transition hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:ml-1 motion-reduce:transition-none"
         >
-          <span
-            aria-hidden="true"
-            className="material-symbols-outlined text-[20px]"
-          >
-            close
-          </span>
+          <X aria-hidden="true" className="h-5 w-5" />
         </button>
       </div>
     </aside>

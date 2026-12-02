@@ -3,214 +3,254 @@
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
-import { useState, useRef, useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
+import { ChevronDown, LogOut, Menu, X } from "lucide-react";
 import { useAuth } from "@/lib/context/AuthContext";
 import { logout } from "@/lib/firebase/auth";
+import { cn } from "@/lib/cn";
+import { LinkButton } from "@/components/ui/Button";
 import EventAnnouncementBar from "./EventAnnouncementBar";
 import NotificationMenu from "./NotificationMenu";
 
 const navLinks = [
-  { label: "Startup Directory", href: "/startups" },
-  { label: "Find Co-Founder", href: "/match" },
-  { label: "Ecosystem", href: "/ecosystem" },
-  // { label: "B2B Deals & Perks", href: "/b2b" },
-  { label: "Knowledge Hub", href: "/knowledge" },
-  { label: "Events", href: "/events" },
-  { label: "Contact Us", href: "/contact" },
+  { label: "Guide", href: "/guide" },
+  { label: "Startups", href: "/startups" },
+  { label: "Updates", href: "/updates" },
+  { label: "Resources", href: "/resources" },
 ];
 
-export default function Header() {
-  const pathname = usePathname();
+function isActive(pathname: string, href: string) {
+  return pathname === href || pathname.startsWith(href + "/");
+}
 
-  if (pathname?.startsWith("/admin") || pathname?.startsWith("/studio")) {
-    return null;
-  }
+export default function Header() {
+  const pathname = usePathname() ?? "";
   const router = useRouter();
   const { user, profile, loading } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [dropdownOpen, setDropdownOpen] = useState(false);
-  const dropdownRef = useRef<HTMLDivElement>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [brokenImg, setBrokenImg] = useState<string | null>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const handler = (e: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
-        setDropdownOpen(false);
+    const onClick = (e: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) setMenuOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setMenuOpen(false);
+        setMobileOpen(false);
       }
     };
-    document.addEventListener("mousedown", handler);
-    return () => document.removeEventListener("mousedown", handler);
+    document.addEventListener("mousedown", onClick);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onClick);
+      document.removeEventListener("keydown", onKey);
+    };
   }, []);
+
+  // Close menus when the route changes (adjusting state during render, per React docs).
+  const [lastPath, setLastPath] = useState(pathname);
+  if (pathname !== lastPath) {
+    setLastPath(pathname);
+    setMobileOpen(false);
+    setMenuOpen(false);
+  }
+
+  const avatarUrl = profile?.photoURL || user?.photoURL;
+  const imgError = Boolean(avatarUrl) && brokenImg === avatarUrl;
+
+  // Hooks above run on every render; admin and studio have their own chrome.
+  if (pathname.startsWith("/admin") || pathname.startsWith("/studio")) return null;
 
   const handleLogout = async () => {
     await logout();
-    setDropdownOpen(false);
     router.push("/");
   };
 
-  const avatarUrl = profile?.photoURL || user?.photoURL;
-  const [imgError, setImgError] = useState(false);
+  const displayName = profile?.fullName || user?.displayName || "Account";
+  const initials =
+    displayName
+      .split(" ")
+      .map((w) => w[0])
+      .filter(Boolean)
+      .slice(0, 2)
+      .join("")
+      .toUpperCase() || "?";
 
-  useEffect(() => {
-    setImgError(false);
-  }, [avatarUrl]);
-
-  const displayName = profile?.fullName || user?.displayName || user?.email || "Account";
-  const initials = displayName.split(" ").map((w: string) => w[0]).slice(0, 2).join("").toUpperCase();
+  const accountLinks = [
+    ...(profile?.role === "admin" ? [{ label: "Admin", href: "/admin" }] : []),
+    { label: "My workspace", href: "/dashboard" },
+    { label: "Public profile", href: user ? `/profile/${user.uid}` : "/settings" },
+    { label: "Notifications", href: "/notifications" },
+    { label: "Settings", href: "/settings" },
+  ];
 
   return (
-    <header className="sticky top-0 z-50 w-full bg-[#e8ffee]/80 backdrop-blur-xl shadow-[0_8px_32px_rgba(15,82,56,0.06)] font-['Plus_Jakarta_Sans'] antialiased text-sm font-medium">
+    <header className="sticky top-0 z-50 w-full border-b border-line bg-paper/95 supports-[backdrop-filter]:bg-paper/90">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-[60] focus:rounded-full focus:bg-emerald focus:px-4 focus:py-2 focus:text-white"
+      >
+        Skip to content
+      </a>
       <EventAnnouncementBar />
-      <nav className="flex justify-between items-center w-full px-8 py-4 max-w-8xl mx-auto">
-        <Link href="/" className="flex items-center gap-2 active:scale-95 transform transition-transform cursor-pointer">
-          <Image
-            src="/logo.png"
-            alt="PakStartups Logo"
-            width={36}
-            height={36}
-            className="h-9 w-auto object-contain"
-            priority
-          />
+      <nav aria-label="Main" className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
+        <Link href="/" className="flex items-center gap-2.5 rounded-lg" aria-label="PakStartups home">
+          <Image src="/logo.png" alt="" width={32} height={32} className="h-8 w-8 object-contain" priority />
+          <span className="font-display text-lg font-bold tracking-tight text-ink">PakStartups</span>
         </Link>
 
-        <div className="hidden md:flex items-center gap-6">
-          {navLinks.map((link) => {
-            const isActive = pathname === link.href || pathname.startsWith(link.href + "/");
-            return (
+        <ul className="hidden items-center gap-1 md:flex">
+          {navLinks.map((link) => (
+            <li key={link.href}>
               <Link
-                key={link.href}
                 href={link.href}
-                className={isActive
-                  ? "text-[#0f5238] font-bold border-b-2 border-[#0f5238] pb-1"
-                  : "text-[#2d6a4f] hover:text-[#0f5238] hover:bg-[#d5fde2] rounded-lg transition-all px-2 py-1"}
+                aria-current={isActive(pathname, link.href) ? "page" : undefined}
+                className={cn(
+                  "rounded-full px-3.5 py-2 text-[0.95rem] font-medium transition-colors",
+                  isActive(pathname, link.href)
+                    ? "bg-mint text-emerald-deep"
+                    : "text-ink-soft hover:bg-sand hover:text-ink"
+                )}
               >
                 {link.label}
               </Link>
-            );
-          })}
-        </div>
+            </li>
+          ))}
+        </ul>
 
-        <div className="hidden md:flex items-center gap-3">
+        <div className="hidden items-center gap-2 md:flex">
           {loading ? (
-            <div className="w-9 h-9 rounded-full bg-[#d5fde2] animate-pulse" />
+            <div className="h-9 w-40 animate-pulse rounded-full bg-sand" aria-hidden="true" />
           ) : user ? (
             <>
+              <LinkButton href="/dashboard" size="sm">
+                My workspace
+              </LinkButton>
               <NotificationMenu />
-              <div className="relative" ref={dropdownRef}>
-              <button
-                onClick={() => setDropdownOpen(!dropdownOpen)}
-                className="flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-[#d5fde2] transition-all"
-              >
-                {avatarUrl && !imgError ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={avatarUrl}
-                    alt="Avatar"
-                    referrerPolicy="no-referrer"
-                    onError={() => setImgError(true)}
-                    className="w-8 h-8 rounded-full object-cover"
-                  />
-                ) : (
-                  <div className="w-8 h-8 rounded-full bg-[#0f5238] text-white text-xs font-black flex items-center justify-center">
-                    {initials}
-                  </div>
-                )}
-                <span className="text-[#002112] font-semibold text-sm hidden lg:block max-w-[100px] truncate">{displayName.split(" ")[0]}</span>
-                <span className="material-symbols-outlined text-sm text-[#707973]">expand_more</span>
-              </button>
-
-              {dropdownOpen && (
-                <div className="absolute right-0 top-12 w-52 bg-white rounded-xl shadow-2xl border border-[#e0e0e0] overflow-hidden z-50">
-                  <div className="px-4 py-3 border-b border-[#f0f0f0]">
-                    <p className="font-bold text-[#002112] text-sm truncate">{displayName}</p>
-                    <p className="text-xs text-[#707973] truncate">{user.email}</p>
-                  </div>
-                  <div className="py-1">
-                    {[
-                      ...(profile?.role === "admin"
-                        ? [{ label: "Admin Dashboard", icon: "admin_panel_settings", href: "/admin" }]
-                        : []),
-                      { label: "Dashboard", icon: "dashboard", href: "/dashboard" },
-                      { label: "My Profile", icon: "person", href: `/profile/${user.uid}` },
-                      { label: "Settings", icon: "settings", href: "/settings" },
-                      { label: "Notifications", icon: "notifications", href: "/notifications" },
-                    ].map((item) => (
+              <div className="relative" ref={menuRef}>
+                <button
+                  type="button"
+                  onClick={() => setMenuOpen((o) => !o)}
+                  aria-expanded={menuOpen}
+                  aria-haspopup="menu"
+                  aria-label="Account menu"
+                  className="flex min-h-10 items-center gap-1 rounded-full py-1 pl-1 pr-2 hover:bg-sand"
+                >
+                  {avatarUrl && !imgError ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={avatarUrl}
+                      alt=""
+                      referrerPolicy="no-referrer"
+                      onError={() => setBrokenImg(avatarUrl ?? null)}
+                      className="h-8 w-8 rounded-full object-cover"
+                    />
+                  ) : (
+                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-emerald text-xs font-bold text-white">
+                      {initials}
+                    </span>
+                  )}
+                  <ChevronDown aria-hidden="true" className="h-4 w-4 text-muted" />
+                </button>
+                {menuOpen && (
+                  <div
+                    role="menu"
+                    className="absolute right-0 top-12 w-60 overflow-hidden rounded-2xl border border-line bg-surface py-1.5 shadow-[0_12px_32px_-12px_rgba(20,32,26,0.25)]"
+                  >
+                    <p className="truncate px-4 pb-2 pt-1.5 text-sm font-semibold text-ink">{displayName}</p>
+                    {accountLinks.map((item) => (
                       <Link
                         key={item.href}
+                        role="menuitem"
                         href={item.href}
-                        onClick={() => setDropdownOpen(false)}
-                        className="flex items-center gap-3 px-4 py-2.5 hover:bg-[#f5faf6] text-[#404943] hover:text-[#0f5238] transition-colors"
+                        className="block px-4 py-2.5 text-sm text-ink-soft hover:bg-paper hover:text-ink"
                       >
-                        <span className="material-symbols-outlined text-sm">{item.icon}</span>
-                        <span className="text-sm font-medium">{item.label}</span>
+                        {item.label}
                       </Link>
                     ))}
-                  </div>
-                  <div className="border-t border-[#f0f0f0] py-1">
+                    <div className="my-1 border-t border-line" />
                     <button
+                      type="button"
+                      role="menuitem"
                       onClick={handleLogout}
-                      className="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-red-50 text-red-600 transition-colors"
+                      className="flex w-full items-center gap-2 px-4 py-2.5 text-left text-sm text-ink-soft hover:bg-paper hover:text-danger"
                     >
-                      <span className="material-symbols-outlined text-sm">logout</span>
-                      <span className="text-sm font-medium">Sign Out</span>
+                      <LogOut aria-hidden="true" className="h-4 w-4" />
+                      Sign out
                     </button>
                   </div>
-                </div>
-              )}
-            </div>
+                )}
+              </div>
             </>
           ) : (
             <>
-              <Link href="/auth/login" className="px-5 py-2 text-[#2d6a4f] hover:bg-[#d5fde2] rounded-lg transition-all duration-300 active:scale-95">
-                Sign In
+              <Link
+                href="/auth/login"
+                className="rounded-full px-3.5 py-2 text-[0.95rem] font-medium text-ink-soft hover:bg-sand hover:text-ink"
+              >
+                Log in
               </Link>
-              <Link href="/auth/signup" className="px-5 py-2 bg-[#0f5238] text-white font-bold rounded-lg shadow-[0_8px_24px_rgba(15,82,56,0.15)] hover:opacity-90 active:scale-95 transform transition-all">
-                Join Now
-              </Link>
+              <LinkButton href="/startups/submit" size="sm">
+                Start your startup
+              </LinkButton>
             </>
           )}
         </div>
 
         <button
-          className="md:hidden p-2 rounded-lg hover:bg-[#d5fde2] transition-colors"
-          onClick={() => setMobileOpen(!mobileOpen)}
-          aria-label="Toggle navigation"
+          type="button"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-full text-ink hover:bg-sand md:hidden"
+          onClick={() => setMobileOpen((o) => !o)}
+          aria-expanded={mobileOpen}
+          aria-controls="mobile-nav"
+          aria-label={mobileOpen ? "Close menu" : "Open menu"}
         >
-          <span className="material-symbols-outlined text-[#0f5238]">
-            {mobileOpen ? "close" : "menu"}
-          </span>
+          {mobileOpen ? <X aria-hidden="true" className="h-5 w-5" /> : <Menu aria-hidden="true" className="h-5 w-5" />}
         </button>
       </nav>
 
-      {mobileOpen && (
-        <div className="md:hidden bg-[#e8ffee] border-t border-[#c4ecd2] px-8 py-6 space-y-4">
+      <div id="mobile-nav" hidden={!mobileOpen} className="border-t border-line bg-paper px-5 pb-6 pt-3 md:hidden">
+        <ul className="space-y-1">
           {navLinks.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className="block py-2 text-[#2d6a4f] font-medium hover:text-[#0f5238] transition-colors"
-              onClick={() => setMobileOpen(false)}
-            >
-              {link.label}
-            </Link>
+            <li key={link.href}>
+              <Link
+                href={link.href}
+                aria-current={isActive(pathname, link.href) ? "page" : undefined}
+                className="block rounded-xl px-3 py-3 text-base font-medium text-ink hover:bg-sand aria-[current=page]:bg-mint aria-[current=page]:text-emerald-deep"
+              >
+                {link.label}
+              </Link>
+            </li>
           ))}
-          <div className="pt-4 flex flex-col gap-3">
-            {user ? (
-              <>
-                {profile?.role === "admin" && (
-                  <Link href="/admin" onClick={() => setMobileOpen(false)} className="text-center py-3 bg-[#0f5238] text-white rounded-lg font-bold shadow-sm">Admin Dashboard</Link>
-                )}
-                <Link href="/dashboard" onClick={() => setMobileOpen(false)} className="text-center py-3 border border-[#bfc9c1] rounded-lg text-[#0f5238] font-bold">Dashboard</Link>
-                <button onClick={handleLogout} className="py-3 bg-red-50 text-red-600 rounded-lg font-bold">Sign Out</button>
-              </>
-            ) : (
-              <>
-                <Link href="/auth/login" className="text-center py-3 border border-[#bfc9c1] rounded-lg text-[#0f5238] font-bold">Sign In</Link>
-                <Link href="/auth/signup" className="text-center py-3 bg-[#0f5238] text-white rounded-lg font-bold">Join Now</Link>
-              </>
-            )}
-          </div>
+        </ul>
+        <div className="mt-4 flex flex-col gap-2 border-t border-line pt-4">
+          {user ? (
+            <>
+              <LinkButton href="/dashboard">My workspace</LinkButton>
+              {accountLinks
+                .filter((l) => l.href !== "/dashboard")
+                .map((l) => (
+                  <Link key={l.href} href={l.href} className="rounded-xl px-3 py-3 text-ink-soft hover:bg-sand">
+                    {l.label}
+                  </Link>
+                ))}
+              <button type="button" onClick={handleLogout} className="rounded-xl px-3 py-3 text-left text-ink-soft hover:bg-sand">
+                Sign out
+              </button>
+            </>
+          ) : (
+            <>
+              <LinkButton href="/startups/submit">Start your startup</LinkButton>
+              <LinkButton href="/auth/login" variant="secondary">
+                Log in
+              </LinkButton>
+            </>
+          )}
         </div>
-      )}
+      </div>
     </header>
   );
 }

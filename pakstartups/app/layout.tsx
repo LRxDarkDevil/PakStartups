@@ -1,96 +1,71 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { Bricolage_Grotesque, Plus_Jakarta_Sans } from "next/font/google";
+import { Suspense } from "react";
 import "./globals.css";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
+import CookieConsent from "@/components/layout/CookieConsent";
+import PostHogPageView from "@/components/analytics/PostHogPageView";
 import { AuthProvider } from "@/lib/context/AuthContext";
 import { PHProvider } from "@/lib/context/PostHogContext";
-import PostHogPageView from "@/components/analytics/PostHogPageView";
-import CookieConsent from "@/components/layout/CookieConsent";
-import { Suspense } from "react";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, SITE_URL } from "@/lib/site";
+
+const display = Bricolage_Grotesque({
+  subsets: ["latin"],
+  weight: ["500", "600", "700", "800"],
+  variable: "--font-bricolage",
+  display: "swap",
+});
+
+const body = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-jakarta",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://pakstartups.io"),
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: "PakStartups — Pakistan's Startup Ecosystem",
-    template: "%s | PakStartups",
+    default: `${SITE_NAME}: ${SITE_TAGLINE}`,
+    template: `%s | ${SITE_NAME}`,
   },
-  description:
-    "Discover Pakistan's most innovative startups, find co-founders, access funding, and connect with the growing entrepreneurial community.",
-  keywords: ["Pakistan startups", "startup ecosystem", "co-founder matching", "PakStartups", "entrepreneurship Pakistan"],
-  authors: [{ name: "PakStartups Team" }],
-  creator: "PakStartups",
-  publisher: "PakStartups",
-  alternates: {
-    canonical: "/",
-  },
-  icons: {
-    icon: "/logo.png",
-    shortcut: "/logo.png",
-    apple: "/logo.png",
-  },
+  description: SITE_DESCRIPTION,
+  keywords: ["Pakistan startups", "startup guide Pakistan", "first-time founders", "PakStartups", "entrepreneurship Pakistan"],
+  alternates: { canonical: "/" },
+  icons: { icon: "/logo.png", shortcut: "/logo.png", apple: "/logo.png" },
   openGraph: {
-    title: "PakStartups — Pakistan's Startup Ecosystem",
-    description: "Where curious minds and dreamers build Pakistan's tomorrow together.",
+    title: `${SITE_NAME}: ${SITE_TAGLINE}`,
+    description: SITE_DESCRIPTION,
     type: "website",
-    url: "https://pakstartups.io",
-    siteName: "PakStartups",
-    images: [
-      {
-        url: "/images/image-038.jpg",
-        width: 1200,
-        height: 630,
-        alt: "PakStartups Ecosystem Preview",
-      },
-    ],
+    url: SITE_URL,
+    siteName: SITE_NAME,
+    images: [{ url: "/images/image-038.jpg", width: 1200, height: 630, alt: "PakStartups" }],
   },
   twitter: {
     card: "summary_large_image",
-    site: "@PakStartups",
-    creator: "@PakStartups",
-    title: "PakStartups — Pakistan's Startup Ecosystem",
-    description: "Discover Pakistan's most innovative startups, find co-founders, and connect with the growing entrepreneurial community.",
+    title: `${SITE_NAME}: ${SITE_TAGLINE}`,
+    description: SITE_DESCRIPTION,
     images: ["/images/image-038.jpg"],
   },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      "max-video-preview": -1,
-      "max-image-preview": "large",
-      "max-snippet": -1,
-    },
-  },
+  robots: { index: true, follow: true },
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export const viewport: Viewport = {
+  themeColor: "#fbfaf6",
+};
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;800;900&family=Instrument+Serif&family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap"
-          rel="stylesheet"
-        />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block"
-          rel="stylesheet"
-        />
-      </head>
-      <body className="bg-[#e8ffee] text-[#002112] selection:bg-[#b1f0ce] selection:text-[#002114] antialiased">
+    <html lang="en" className={`${display.variable} ${body.variable}`}>
+      <body className="min-h-screen bg-paper font-sans text-ink antialiased">
         <AuthProvider>
           <PHProvider>
             <Suspense fallback={null}>
               <PostHogPageView />
             </Suspense>
             <Header />
-            <main>{children}</main>
+            <main id="main">{children}</main>
             <Footer />
             <CookieConsent />
           </PHProvider>
