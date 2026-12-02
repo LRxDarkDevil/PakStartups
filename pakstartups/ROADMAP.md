@@ -1,3 +1,5 @@
+> **Superseded (Dec 2026).** The current roadmap is `NewPlan/04-EXECUTION-ROADMAP.md` (releases R0–R5). R0–R3 are implemented on the `feat/revival` branch; see `NewPlan/IMPLEMENTATION-NOTES.md`. The phases below are kept for history.
+
 # PakStartups Roadmap
 
 This roadmap is designed for open-source contributors. It highlights what needs to be built next, why it matters, and where contributions are most useful.

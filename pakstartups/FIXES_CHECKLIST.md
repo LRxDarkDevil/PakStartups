@@ -1,3 +1,5 @@
+> **Historical (Dec 2026).** This audit describes the site before the revival. Ideas, Match and B2B were removed and most pages were rebuilt. The current plan is in `NewPlan/`; see `NewPlan/IMPLEMENTATION-NOTES.md` for what changed.
+
 # PakStartups — Fixes Checklist
 
 All non-working features, missing pages, and broken buttons identified in the audit.

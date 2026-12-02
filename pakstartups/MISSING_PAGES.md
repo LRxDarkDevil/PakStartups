@@ -1,3 +1,5 @@
+> **Historical (Dec 2026).** This audit describes the site before the revival. Ideas, Match and B2B were removed and most pages were rebuilt. The current plan is in `NewPlan/`; see `NewPlan/IMPLEMENTATION-NOTES.md` for what changed.
+
 # 🚩 Platform Completion Checklist: Missing Pages & Assets
 
 This document is the master audit and checklist for reaching feature parity between the **Stitch Prototypes** and the **Next.js Implementation**. 

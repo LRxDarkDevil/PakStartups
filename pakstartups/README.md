@@ -1,40 +1,25 @@
 # PakStartups
 
-PakStartups is an open, community-built platform for Pakistan's startup ecosystem.
+A free, volunteer-run community for Pakistani founders: **from idea to launch, one step at a time.**
 
-The goal is to connect founders, students, freelancers, SMEs, and ecosystem partners through practical tools for discovery, collaboration, and execution.
+- **Guide** (`/guide`): 20 practical steps in 4 stages, with Pakistani paperwork explained and official links.
+- **Workspace** (`/dashboard`): a private place per startup to track each step, keep notes and see what to do next.
+- **Directory and updates** (`/startups`, `/updates`): founders share listings, milestones and weekly updates. Everything public is reviewed by a volunteer first.
+
+The product plan is in `NewPlan/` (start with `00-REVIVAL-MASTER-PLAN.md`). `NewPlan/IMPLEMENTATION-NOTES.md` explains how the code implements it.
 
 ## Status
 
-- Framework: Next.js App Router + TypeScript
-- Backend services: Firebase (Auth + Firestore + Storage)
-- Current stage: Active build, open for contributors
+- Framework: Next.js 16 App Router, React 19, TypeScript
+- Backend: Firebase (Auth + Firestore); Cloudinary for images; Sanity for the blog; PostHog for consented analytics
+- Stage: revival (Dec 2026). Ideas, co-founder Match and B2B were retired; old links redirect.
 
-This project is usable in development, but still incomplete in multiple feature areas. See `MISSING_PAGES.md` for currently known gaps.
+## Where to help
 
-## What You Can Help Build
-
-High-impact areas for contributors:
-
-- Admin modules and moderation workflows
-- Idea validation tools and survey flows
-- Matchmaking requests and saved profiles
-- B2B marketplace and ecosystem expansion pages
-- Knowledge hub sub-sections and resource curation
-- API validation/auth hardening and test coverage
-
-## Roadmap
-
-We maintain a contributor-focused roadmap in `ROADMAP.md`.
-
-Current focus:
-
-- Phase 1: Foundation hardening (API validation, auth checks, Firestore rules)
-- Phase 2: Core product completion (admin, matchmaking, ideas, B2B)
-- Phase 3: Content and knowledge expansion
-- Phase 4: Reliability, testing, and performance
-
-If you are looking for a place to start, pick one scoped item from `MISSING_PAGES.md` and cross-check priorities in `ROADMAP.md`.
+- Review the guide content against current SECP / FBR / PSEB rules (`lib/journey/tasks.ts`)
+- Moderation tooling and admin quality of life (`app/admin/requests`)
+- Accessibility and mobile polish
+- Firestore rules tests with the emulator
 
 ## Tech Stack
 
@@ -75,15 +60,14 @@ Required values:
 - `NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID`
 - `NEXT_PUBLIC_FIREBASE_APP_ID`
 
-Optional:
+Optional (features switch off or degrade without them):
 
-- `NEXT_PUBLIC_FIREBASE_MESSUREMENT_ID` (analytics)
-- `ENABLE_PUBLIC_WRITES` (server write guard for API POST routes)
-
-Recommended while running a public open-source repository:
-
-- Keep `ENABLE_PUBLIC_WRITES=false` by default.
-- Only set `ENABLE_PUBLIC_WRITES=true` after server-side token verification and abuse controls are fully configured.
+- `NEXT_PUBLIC_SITE_URL`: canonical URL, defaults to `https://pakstartups.org`
+- `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`: image uploads
+- `FIREBASE_ADMIN_PROJECT_ID`: used by the upload route to verify ID tokens (falls back to the public project id)
+- `NEXT_PUBLIC_POSTHOG_KEY`, `NEXT_PUBLIC_POSTHOG_HOST`: analytics, only after a visitor consents
+- `NEXT_PUBLIC_SANITY_PROJECT_ID`, `NEXT_PUBLIC_SANITY_DATASET`, `SANITY_API_WRITE_TOKEN`: blog
+- `DISCORD_WEBHOOK_URL`: contact form delivery
 
 ### 4. Run locally
 
@@ -99,6 +83,9 @@ Open `http://localhost:3000`.
 - `npm run build` - Build production bundle
 - `npm run start` - Start production server
 - `npm run lint` - Run ESLint
+- `npm run test:journey`, `test:startup-validation`, `test:startup-rules`, `test:event-detail`, `test:event-announcement` - acceptance checks
+
+After deploying the new Firestore rules, run `npx tsx scripts/backfill-public-profiles.ts --dry-run` (then without `--dry-run`) once, so existing members get public profiles. It needs service-account credentials in `FIREBASE_ADMIN_PROJECT_ID`, `FIREBASE_ADMIN_CLIENT_EMAIL` and `FIREBASE_ADMIN_PRIVATE_KEY` (see `scripts/lib/admin.ts`); run it from a trusted machine, never in the browser or on the host.
 
 ## Project Structure
 
