@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/Icon";
 import Link from "next/link";
 import { FormEvent, useMemo, useState } from "react";
 import { useAuth } from "@/lib/context/AuthContext";
@@ -82,17 +83,17 @@ export default function SubmitBlogPage() {
   if (submitted) {
     return (
       <main className="max-w-3xl mx-auto px-6 md:px-8 py-16">
-        <div className="bg-[#effcf3] border border-[#cdebd7] rounded-2xl p-8 text-center">
-          <span className="material-symbols-outlined text-5xl text-[#0f5238] mb-4">check_circle</span>
-          <h1 className="text-3xl font-black text-[#002112]">Story submitted!</h1>
-          <p className="mt-3 text-[#404943]">
+        <div className="bg-mint-soft border border-mint rounded-2xl p-8 text-center">
+          <Icon name="check_circle" className="text-5xl text-emerald mb-4" />
+          <h1 className="text-3xl font-black text-ink">Story submitted!</h1>
+          <p className="mt-3 text-ink-soft">
             Thank you for sharing your journey. Our team will review it and publish it on the blog.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <Link href="/blog" className="px-6 py-3 rounded-lg bg-[#0f5238] text-white font-bold hover:bg-[#2d6a4f] transition-all">
+            <Link href="/blog" className="px-6 py-3 rounded-lg bg-emerald text-white font-bold hover:bg-emerald-hover transition-all">
               Back to Blog
             </Link>
-            <Link href="/dashboard" className="px-6 py-3 rounded-lg border-2 border-[#0f5238] text-[#0f5238] font-bold hover:bg-[#d5fde2] transition-all">
+            <Link href="/dashboard" className="px-6 py-3 rounded-lg border-2 border-emerald text-emerald font-bold hover:bg-mint transition-all">
               Go to Dashboard
             </Link>
           </div>
@@ -103,17 +104,17 @@ export default function SubmitBlogPage() {
 
   return (
     <main className="max-w-3xl mx-auto px-6 md:px-8 py-16">
-      <Link href="/blog" className="text-[#0f5238] font-bold text-sm mb-6 inline-block">
+      <Link href="/blog" className="text-emerald font-bold text-sm mb-6 inline-block">
         ← Back to Blog
       </Link>
 
-      <h1 className="text-4xl font-black text-[#002112]">Submit Your Story</h1>
-      <p className="mt-3 text-[#404943]">
+      <h1 className="text-4xl font-black text-ink">Submit Your Story</h1>
+      <p className="mt-3 text-ink-soft">
         Share lessons, milestones, and outcomes so the community can learn from real founder stories.
       </p>
 
       {!user && (
-        <div className="mt-6 rounded-xl border border-[#f2cf66] bg-[#fff9e6] px-4 py-3 text-sm text-[#5f4a00]">
+        <div className="mt-6 rounded-xl border border-amber-soft bg-amber-soft px-4 py-3 text-sm text-amber">
           You need an account to submit. You&apos;ll be redirected to sign up when you click submit.
         </div>
       )}
@@ -124,12 +125,12 @@ export default function SubmitBlogPage() {
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="mt-8 space-y-4 bg-white border border-[#dbeee2] rounded-2xl p-6 md:p-8">
+      <form onSubmit={handleSubmit} className="mt-8 space-y-4 bg-white border border-mint-soft rounded-2xl p-6 md:p-8">
         <input
           value={form.title}
           onChange={(e) => updateField("title", e.target.value)}
           placeholder="Story title"
-          className="w-full border border-[#dbeee2] rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#0f5238]"
+          className="w-full border border-mint-soft rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-emerald"
         />
 
         <div className="grid sm:grid-cols-2 gap-4">
@@ -137,20 +138,20 @@ export default function SubmitBlogPage() {
             value={form.founderName}
             onChange={(e) => updateField("founderName", e.target.value)}
             placeholder="Founder name"
-            className="w-full border border-[#dbeee2] rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#0f5238]"
+            className="w-full border border-mint-soft rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-emerald"
           />
           <input
             value={form.startupName}
             onChange={(e) => updateField("startupName", e.target.value)}
             placeholder="Startup name"
-            className="w-full border border-[#dbeee2] rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#0f5238]"
+            className="w-full border border-mint-soft rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-emerald"
           />
         </div>
 
         <select
           value={form.category}
           onChange={(e) => updateField("category", e.target.value as StoryForm["category"])}
-          className="w-full border border-[#dbeee2] rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#0f5238] text-[#404943]"
+          className="w-full border border-mint-soft rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-emerald text-ink-soft"
         >
           <option value="">Select a category</option>
           {CATEGORIES.map((c) => (
@@ -163,7 +164,7 @@ export default function SubmitBlogPage() {
           onChange={(e) => updateField("summary", e.target.value)}
           placeholder="Brief summary of your story"
           rows={3}
-          className="w-full border border-[#dbeee2] rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#0f5238]"
+          className="w-full border border-mint-soft rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-emerald"
         />
 
         <textarea
@@ -171,7 +172,7 @@ export default function SubmitBlogPage() {
           onChange={(e) => updateField("challenge", e.target.value)}
           placeholder="What was the biggest challenge you faced?"
           rows={4}
-          className="w-full border border-[#dbeee2] rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#0f5238]"
+          className="w-full border border-mint-soft rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-emerald"
         />
 
         <textarea
@@ -179,21 +180,21 @@ export default function SubmitBlogPage() {
           onChange={(e) => updateField("outcome", e.target.value)}
           placeholder="What outcome or result did you achieve?"
           rows={4}
-          className="w-full border border-[#dbeee2] rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#0f5238]"
+          className="w-full border border-mint-soft rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-emerald"
         />
 
         <div className="pt-2 flex flex-wrap gap-3">
           <button
             type="submit"
             disabled={!isValid || submitting}
-            className="px-6 py-3 rounded-lg bg-[#0f5238] text-white font-bold hover:bg-[#2d6a4f] transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+            className="px-6 py-3 rounded-lg bg-emerald text-white font-bold hover:bg-emerald-hover transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
           >
             {submitting && <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />}
             {submitting ? "Submitting…" : "Submit Story"}
           </button>
           <a
             href="mailto:hello@pakstartups.org?subject=PakStartups%20Story%20Submission"
-            className="px-6 py-3 rounded-lg border-2 border-[#0f5238] text-[#0f5238] font-bold hover:bg-[#d5fde2] transition-all"
+            className="px-6 py-3 rounded-lg border-2 border-emerald text-emerald font-bold hover:bg-mint transition-all"
           >
             Submit by Email
           </a>

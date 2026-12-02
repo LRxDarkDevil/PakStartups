@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/Icon";
 import { useState, useEffect } from "react";
 import {
   collection, query, orderBy, getDocs, updateDoc, doc,
@@ -11,12 +12,12 @@ import { Suspense } from "react";
 import UserDetailsModal, { PlatformUserDetail } from "@/components/admin/UserDetailsModal";
 
 const roleColors: Record<string, string> = {
-  admin: "bg-[#0f5238] text-white",
-  founder: "bg-[#b4ef9d] text-[#0f5238]",
+  admin: "bg-emerald text-white",
+  founder: "bg-mint text-emerald",
   investor: "bg-blue-100 text-blue-800",
   freelancer: "bg-purple-100 text-purple-800",
   student: "bg-amber-100 text-amber-800",
-  mentor: "bg-[#caf2d7] text-[#0f5238]",
+  mentor: "bg-mint text-emerald",
 };
 
 function formatDate(ts: PlatformUserDetail["createdAt"]) {
@@ -76,15 +77,15 @@ function UserManagementContent() {
   return (
     <div className="p-8 space-y-8">
       <div className="flex flex-col gap-1">
-        <h2 className="text-3xl font-extrabold text-[#002112] tracking-tight">User Management</h2>
-        <p className="text-[#404943] font-medium">Manage all platform members, their roles, and statuses. Click any user to view full details.</p>
+        <h2 className="text-3xl font-extrabold text-ink tracking-tight">User Management</h2>
+        <p className="text-ink-soft font-medium">Manage all platform members, their roles, and statuses. Click any user to view full details.</p>
       </div>
 
       {/* Search */}
       <div className="flex items-center relative w-72">
-        <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[#404943] text-sm">search</span>
+        <Icon name="search" className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-soft text-sm" />
         <input
-          className="w-full bg-white border border-[#bfc9c1]/20 rounded-lg py-2 pl-9 pr-4 text-sm focus:ring-1 focus:ring-[#0f5238] outline-none placeholder:text-[#404943]/60 shadow-sm"
+          className="w-full bg-white border border-line-strong/20 rounded-lg py-2 pl-9 pr-4 text-sm focus:ring-1 focus:ring-emerald outline-none placeholder:text-ink-soft/60 shadow-sm"
           placeholder="Search by name or email"
           type="text"
           value={search}
@@ -93,52 +94,50 @@ function UserManagementContent() {
       </div>
 
       {/* Table */}
-      <div className="overflow-hidden bg-white border border-[#bfc9c1]/20 rounded-xl">
+      <div className="overflow-hidden bg-white border border-line-strong/20 rounded-xl">
         {loading ? (
           <div className="p-12 text-center">
-            <span className="inline-block w-8 h-8 border-4 border-[#0f5238]/20 border-t-[#0f5238] rounded-full animate-spin" />
+            <span className="inline-block w-8 h-8 border-4 border-emerald/20 border-t-emerald rounded-full animate-spin" />
           </div>
         ) : filtered.length === 0 ? (
           <div className="p-16 text-center">
-            <span className="material-symbols-outlined text-5xl text-[#bfc9c1]">person_off</span>
-            <p className="text-[#404943] mt-2">{search ? "No users match your search." : "No users registered yet."}</p>
+            <Icon name="person_off" className="text-5xl text-line-strong" />
+            <p className="text-ink-soft mt-2">{search ? "No users match your search." : "No users registered yet."}</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse min-w-[700px]">
-              <thead className="bg-[#f5fbf7] border-b border-[#bfc9c1]/20">
+              <thead className="bg-paper border-b border-line-strong/20">
                 <tr>
-                  <th className="px-6 py-4 text-xs font-semibold uppercase tracking-widest text-[#404943]">Name</th>
-                  <th className="px-6 py-4 text-xs font-semibold uppercase tracking-widest text-[#404943]">Email</th>
-                  <th className="px-6 py-4 text-xs font-semibold uppercase tracking-widest text-[#404943]">Role</th>
-                  <th className="px-6 py-4 text-xs font-semibold uppercase tracking-widest text-[#404943]">Joined</th>
-                  <th className="px-6 py-4 text-xs font-semibold uppercase tracking-widest text-[#404943] text-right">Actions</th>
+                  <th className="px-6 py-4 text-xs font-semibold uppercase tracking-widest text-ink-soft">Name</th>
+                  <th className="px-6 py-4 text-xs font-semibold uppercase tracking-widest text-ink-soft">Email</th>
+                  <th className="px-6 py-4 text-xs font-semibold uppercase tracking-widest text-ink-soft">Role</th>
+                  <th className="px-6 py-4 text-xs font-semibold uppercase tracking-widest text-ink-soft">Joined</th>
+                  <th className="px-6 py-4 text-xs font-semibold uppercase tracking-widest text-ink-soft text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#bfc9c1]/20">
+              <tbody className="divide-y divide-line-strong/20">
                 {filtered.map((user) => (
                   <tr
                     key={user.id}
                     onClick={() => setSelectedUser(user)}
-                    className="hover:bg-[#e8ffee]/50 transition-colors cursor-pointer group relative"
+                    className="hover:bg-paper/50 transition-colors cursor-pointer group relative"
                   >
-                    <td className="px-6 py-4 font-bold text-[#002112]">
+                    <td className="px-6 py-4 font-bold text-ink">
                       <div className="flex items-center gap-2">
-                        <span className="group-hover:text-[#0f5238] group-hover:underline transition-colors">
+                        <span className="group-hover:text-emerald group-hover:underline transition-colors">
                           {user.fullName || "—"}
                         </span>
-                        <span className="material-symbols-outlined text-xs text-[#0f5238] opacity-0 group-hover:opacity-100 transition-opacity">
-                          info
-                        </span>
+                        <Icon name="info" className="text-xs text-emerald opacity-0 group-hover:opacity-100 transition-opacity" />
                       </div>
                     </td>
-                    <td className="px-6 py-4 text-sm text-[#404943]">{user.email || "—"}</td>
+                    <td className="px-6 py-4 text-sm text-ink-soft">{user.email || "—"}</td>
                     <td className="px-6 py-4">
                       <span className={`px-2.5 py-1 rounded text-xs font-bold capitalize ${roleColors[user.role || ""] ?? "bg-gray-100 text-gray-600"}`}>
                         {user.role || "member"}
                       </span>
                     </td>
-                    <td className="px-6 py-4 text-sm text-[#404943]">{formatDate(user.createdAt)}</td>
+                    <td className="px-6 py-4 text-sm text-ink-soft">{formatDate(user.createdAt)}</td>
                     <td className="px-6 py-4 text-right" onClick={(e) => e.stopPropagation()}>
                       <div className="relative inline-flex items-center gap-2">
                         <button
@@ -146,7 +145,7 @@ function UserManagementContent() {
                             e.stopPropagation();
                             setSelectedUser(user);
                           }}
-                          className="text-[#0f5238] hover:bg-[#d5fde2] px-2.5 py-1 rounded-lg text-xs font-bold transition-colors"
+                          className="text-emerald hover:bg-mint px-2.5 py-1 rounded-lg text-xs font-bold transition-colors"
                           title="View User Details"
                         >
                           Details
@@ -157,16 +156,14 @@ function UserManagementContent() {
                             setOpenDropdown(openDropdown === user.id ? null : user.id);
                           }}
                           disabled={updating.has(user.id)}
-                          className="text-[#404943] hover:text-[#0f5238] p-1.5 rounded-lg transition-colors disabled:opacity-60"
+                          className="text-ink-soft hover:text-emerald p-1.5 rounded-lg transition-colors disabled:opacity-60"
                           title="Change Role"
                         >
-                          <span className="material-symbols-outlined text-[20px]">
-                            {updating.has(user.id) ? "progress_activity" : "manage_accounts"}
-                          </span>
+                          <Icon name={updating.has(user.id) ? "progress_activity" : "manage_accounts"} className="text-[20px]" />
                         </button>
                         {openDropdown === user.id && (
-                          <div className="absolute right-0 top-9 z-50 w-44 bg-white rounded-xl shadow-2xl border border-[#e0e0e0] overflow-hidden text-left">
-                            <p className="px-3 py-2 text-[10px] font-bold uppercase tracking-widest text-[#707973] border-b border-[#f0f0f0]">
+                          <div className="absolute right-0 top-9 z-50 w-44 bg-white rounded-xl shadow-2xl border border-line overflow-hidden text-left">
+                            <p className="px-3 py-2 text-[10px] font-bold uppercase tracking-widest text-muted border-b border-line">
                               Change role to
                             </p>
                             {ROLES.map((role) => (
@@ -176,7 +173,7 @@ function UserManagementContent() {
                                   e.stopPropagation();
                                   handleRoleChange(user.id, role);
                                 }}
-                                className={`w-full text-left px-4 py-2 text-sm hover:bg-[#f5faf6] capitalize transition-colors ${user.role === role ? "font-bold text-[#0f5238]" : "text-[#404943]"}`}
+                                className={`w-full text-left px-4 py-2 text-sm hover:bg-paper capitalize transition-colors ${user.role === role ? "font-bold text-emerald" : "text-ink-soft"}`}
                               >
                                 {role}
                                 {user.role === role && " ✓"}
@@ -192,8 +189,8 @@ function UserManagementContent() {
             </table>
           </div>
         )}
-        <div className="flex items-center justify-between px-6 py-4 border-t border-[#bfc9c1]/20 bg-[#f5fbf7]">
-          <span className="text-sm text-[#404943] font-medium">
+        <div className="flex items-center justify-between px-6 py-4 border-t border-line-strong/20 bg-paper">
+          <span className="text-sm text-ink-soft font-medium">
             {loading ? "Loading…" : `${filtered.length} of ${users.length} users`}
           </span>
         </div>
@@ -212,7 +209,7 @@ function UserManagementContent() {
 
 export default function UserManagementPage() {
   return (
-    <Suspense fallback={<div className="p-8 text-center"><span className="inline-block w-8 h-8 border-4 border-[#0f5238]/20 border-t-[#0f5238] rounded-full animate-spin" /></div>}>
+    <Suspense fallback={<div className="p-8 text-center"><span className="inline-block w-8 h-8 border-4 border-emerald/20 border-t-emerald rounded-full animate-spin" /></div>}>
       <UserManagementContent />
     </Suspense>
   );

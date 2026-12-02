@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/Icon";
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -44,14 +45,14 @@ export default function NominateStartupPage() {
   if (submitted) {
     return (
       <main className="max-w-3xl mx-auto px-6 py-20 text-center">
-        <div className="w-16 h-16 bg-[#d5fde2] rounded-full flex items-center justify-center mx-auto mb-6 text-[#0f5238]">
-          <span className="material-symbols-outlined text-3xl">check_circle</span>
+        <div className="w-16 h-16 bg-mint rounded-full flex items-center justify-center mx-auto mb-6 text-emerald">
+          <Icon name="check_circle" className="text-3xl" />
         </div>
-        <h1 className="text-3xl font-black text-[#002112] mb-3">Nomination Received!</h1>
-        <p className="text-[#404943] text-lg mb-8">
+        <h1 className="text-3xl font-black text-ink mb-3">Nomination Received!</h1>
+        <p className="text-ink-soft text-lg mb-8">
           Thank you for helping grow Pakistan&apos;s startup ecosystem. Our curation team will review the details and reach out to the founders to claim their listing.
         </p>
-        <Link href="/startups" className="bg-[#0f5238] text-white px-8 py-4 rounded-xl font-bold hover:bg-[#2d6a4f] transition-all">
+        <Link href="/startups" className="bg-emerald text-white px-8 py-4 rounded-xl font-bold hover:bg-emerald-hover transition-all">
           Back to Directory
         </Link>
       </main>
@@ -61,16 +62,16 @@ export default function NominateStartupPage() {
   return (
     <main className="max-w-3xl mx-auto px-6 py-12">
       <div className="mb-8">
-        <Link href="/startups" className="text-sm font-bold text-[#0f5238] hover:underline flex items-center gap-1 mb-4">
-          <span className="material-symbols-outlined text-base">arrow_back</span> Back to Directory
+        <Link href="/startups" className="text-sm font-bold text-emerald hover:underline flex items-center gap-1 mb-4">
+          <Icon name="arrow_back" className="text-base" /> Back to Directory
         </Link>
-        <h1 className="text-4xl font-black tracking-tight text-[#002112] mb-2">Nominate a Startup</h1>
-        <p className="text-[#404943] text-base">
+        <h1 className="text-4xl font-black tracking-tight text-ink mb-2">Nominate a Startup</h1>
+        <p className="text-ink-soft text-base">
           Know an impressive Pakistani startup that isn&apos;t listed yet? Nominate them below for inclusion in our directory.
         </p>
       </div>
 
-      <form onSubmit={handleSubmit} className="bg-white border border-[#e0e0e0] rounded-2xl p-8 shadow-sm space-y-6">
+      <form onSubmit={handleSubmit} className="bg-white border border-line rounded-2xl p-8 shadow-sm space-y-6">
         {error && (
           <div className="p-4 bg-red-50 border border-red-200 text-red-700 rounded-xl text-sm font-medium">
             {error}
@@ -78,36 +79,36 @@ export default function NominateStartupPage() {
         )}
 
         <div>
-          <label className="block text-sm font-bold text-[#002112] mb-2">Startup Name *</label>
+          <label className="block text-sm font-bold text-ink mb-2">Startup Name *</label>
           <input
             type="text"
             required
             value={formData.startupName}
             onChange={(e) => setFormData({ ...formData, startupName: e.target.value })}
             placeholder="e.g. PayEasy"
-            className="w-full p-3 border border-[#bfc9c1] rounded-xl outline-none focus:border-[#0f5238]"
+            className="w-full p-3 border border-line-strong rounded-xl outline-none focus:border-emerald"
           />
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
           <div>
-            <label className="block text-sm font-bold text-[#002112] mb-2">Website or Social Link *</label>
+            <label className="block text-sm font-bold text-ink mb-2">Website or Social Link *</label>
             <input
               type="url"
               required
               value={formData.website}
               onChange={(e) => setFormData({ ...formData, website: e.target.value })}
               placeholder="https://..."
-              className="w-full p-3 border border-[#bfc9c1] rounded-xl outline-none focus:border-[#0f5238]"
+              className="w-full p-3 border border-line-strong rounded-xl outline-none focus:border-emerald"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-bold text-[#002112] mb-2">Category</label>
+            <label className="block text-sm font-bold text-ink mb-2">Category</label>
             <select
               value={formData.category}
               onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-              className="w-full p-3 border border-[#bfc9c1] rounded-xl outline-none focus:border-[#0f5238]"
+              className="w-full p-3 border border-line-strong rounded-xl outline-none focus:border-emerald"
             >
               {["Fintech", "Agritech", "AI & SaaS", "E-commerce", "Healthtech", "Logistics", "Edtech", "Other"].map((cat) => (
                 <option key={cat}>{cat}</option>
@@ -117,51 +118,51 @@ export default function NominateStartupPage() {
         </div>
 
         <div>
-          <label className="block text-sm font-bold text-[#002112] mb-2">Short Description</label>
+          <label className="block text-sm font-bold text-ink mb-2">Short Description</label>
           <textarea
             rows={3}
             value={formData.description}
             onChange={(e) => setFormData({ ...formData, description: e.target.value })}
             placeholder="Brief description of what this startup builds or provides..."
-            className="w-full p-3 border border-[#bfc9c1] rounded-xl outline-none focus:border-[#0f5238]"
+            className="w-full p-3 border border-line-strong rounded-xl outline-none focus:border-emerald"
           />
         </div>
 
         <hr className="border-gray-200 my-6" />
 
-        <h3 className="font-bold text-[#002112] text-lg">Your Information</h3>
+        <h3 className="font-bold text-ink text-lg">Your Information</h3>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
           <div>
-            <label className="block text-sm font-bold text-[#002112] mb-2">Your Name</label>
+            <label className="block text-sm font-bold text-ink mb-2">Your Name</label>
             <input
               type="text"
               value={formData.nominatorName}
               onChange={(e) => setFormData({ ...formData, nominatorName: e.target.value })}
               placeholder="Your full name"
-              className="w-full p-3 border border-[#bfc9c1] rounded-xl outline-none focus:border-[#0f5238]"
+              className="w-full p-3 border border-line-strong rounded-xl outline-none focus:border-emerald"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-bold text-[#002112] mb-2">Your Email *</label>
+            <label className="block text-sm font-bold text-ink mb-2">Your Email *</label>
             <input
               type="email"
               required
               value={formData.nominatorEmail}
               onChange={(e) => setFormData({ ...formData, nominatorEmail: e.target.value })}
               placeholder="you@example.com"
-              className="w-full p-3 border border-[#bfc9c1] rounded-xl outline-none focus:border-[#0f5238]"
+              className="w-full p-3 border border-line-strong rounded-xl outline-none focus:border-emerald"
             />
           </div>
         </div>
 
         <div>
-          <label className="block text-sm font-bold text-[#002112] mb-2">Your Relationship to Startup</label>
+          <label className="block text-sm font-bold text-ink mb-2">Your Relationship to Startup</label>
           <select
             value={formData.relationship}
             onChange={(e) => setFormData({ ...formData, relationship: e.target.value as StartupNomination["relationship"] })}
-            className="w-full p-3 border border-[#bfc9c1] rounded-xl outline-none focus:border-[#0f5238]"
+            className="w-full p-3 border border-line-strong rounded-xl outline-none focus:border-emerald"
           >
             {["Community Member", "Customer", "Investor", "Employee", "Other"].map((r) => (
               <option key={r}>{r}</option>
@@ -172,7 +173,7 @@ export default function NominateStartupPage() {
         <button
           type="submit"
           disabled={submitting}
-          className="w-full py-4 bg-[#0f5238] hover:bg-[#2d6a4f] text-white font-bold rounded-xl shadow-md transition-all cursor-pointer disabled:opacity-50"
+          className="w-full py-4 bg-emerald hover:bg-emerald-hover text-white font-bold rounded-xl shadow-md transition-all cursor-pointer disabled:opacity-50"
         >
           {submitting ? "Submitting Nomination..." : "Submit Nomination"}
         </button>

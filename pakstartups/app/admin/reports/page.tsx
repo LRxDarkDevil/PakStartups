@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/Icon";
 import { useEffect, useMemo, useState } from "react";
 import { collection, getCountFromServer, getDocs, limit, query } from "firebase/firestore";
 import { db } from "@/lib/firebase/config";
@@ -168,45 +169,45 @@ export default function ReportsManagementPage() {
   return (
     <div className="p-8 space-y-8">
       <div className="flex flex-col gap-1">
-        <h2 className="text-3xl font-extrabold text-[#002112] tracking-tight">Platform Analytics</h2>
-        <p className="text-[#404943] font-medium">Live ecosystem metrics from Firestore.</p>
+        <h2 className="text-3xl font-extrabold text-ink tracking-tight">Platform Analytics</h2>
+        <p className="text-ink-soft font-medium">Live ecosystem metrics from Firestore.</p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         {loading
           ? [...Array(4)].map((_, index) => (
-              <div key={index} className="bg-white p-6 rounded-xl border border-[#bfc9c1]/20 shadow-sm animate-pulse h-28" />
+              <div key={index} className="bg-white p-6 rounded-xl border border-line-strong/20 shadow-sm animate-pulse h-28" />
             ))
           : metrics.map((metric) => (
-              <div key={metric.label} className="bg-white p-6 rounded-xl border border-[#bfc9c1]/20 shadow-sm flex flex-col gap-3 hover:shadow-md transition-shadow">
+              <div key={metric.label} className="bg-white p-6 rounded-xl border border-line-strong/20 shadow-sm flex flex-col gap-3 hover:shadow-md transition-shadow">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold uppercase tracking-widest text-[#404943]">{metric.label}</span>
-                  <div className="w-8 h-8 bg-[#d5fde2] rounded-lg flex items-center justify-center">
-                    <span className="material-symbols-outlined text-[#0f5238] text-base">{metric.icon}</span>
+                  <span className="text-xs font-semibold uppercase tracking-widest text-ink-soft">{metric.label}</span>
+                  <div className="w-8 h-8 bg-mint rounded-lg flex items-center justify-center">
+                    <Icon name={metric.icon} className="text-emerald text-base" />
                   </div>
                 </div>
                 <div className="flex items-end gap-3">
-                  <span className="text-4xl font-black text-[#0f5238]">{metric.value}</span>
-                  <span className="text-sm font-bold text-[#2d6a4f] bg-[#cff7dd] px-2 py-0.5 rounded-full mb-1">{metric.growth}</span>
+                  <span className="text-4xl font-black text-emerald">{metric.value}</span>
+                  <span className="text-sm font-bold text-emerald-hover bg-mint px-2 py-0.5 rounded-full mb-1">{metric.growth}</span>
                 </div>
               </div>
             ))}
       </div>
 
-      <div className="bg-white rounded-xl border border-[#bfc9c1]/20 p-6 shadow-sm">
+      <div className="bg-white rounded-xl border border-line-strong/20 p-6 shadow-sm">
         <div className="flex items-center justify-between mb-6">
           <div>
-            <h3 className="text-lg font-bold text-[#002112]">Monthly Growth</h3>
-            <p className="text-sm text-[#707973]">Startups registered and new community members</p>
+            <h3 className="text-lg font-bold text-ink">Monthly Growth</h3>
+            <p className="text-sm text-muted">Startups registered and new community members</p>
           </div>
           <div className="flex items-center gap-4 text-xs font-bold">
             <div className="flex items-center gap-1.5">
-              <div className="w-3 h-3 rounded bg-[#0f5238]" />
-              <span className="text-[#404943]">Startups</span>
+              <div className="w-3 h-3 rounded bg-emerald" />
+              <span className="text-ink-soft">Startups</span>
             </div>
             <div className="flex items-center gap-1.5">
-              <div className="w-3 h-3 rounded bg-[#b7f2a0]" />
-              <span className="text-[#404943]">Members</span>
+              <div className="w-3 h-3 rounded bg-mint" />
+              <span className="text-ink-soft">Members</span>
             </div>
           </div>
         </div>
@@ -215,53 +216,53 @@ export default function ReportsManagementPage() {
           {monthlyData.map((data) => (
             <div key={data.month} className="flex-1 flex flex-col items-center gap-1">
               <div className="w-full flex items-end gap-1 h-40">
-                <div className="flex-1 bg-[#0f5238] rounded-t-md transition-all hover:bg-[#2d6a4f]" style={{ height: `${(data.startups / maxStartups) * 100}%` }} title={`Startups: ${data.startups}`} />
-                <div className="flex-1 bg-[#b7f2a0] rounded-t-md transition-all hover:bg-[#a3e88c]" style={{ height: `${(data.members / maxMembers) * 100}%` }} title={`Members: ${data.members}`} />
+                <div className="flex-1 bg-emerald rounded-t-md transition-all hover:bg-emerald-hover" style={{ height: `${(data.startups / maxStartups) * 100}%` }} title={`Startups: ${data.startups}`} />
+                <div className="flex-1 bg-mint rounded-t-md transition-all hover:bg-mint" style={{ height: `${(data.members / maxMembers) * 100}%` }} title={`Members: ${data.members}`} />
               </div>
-              <span className="text-xs font-bold text-[#707973]">{data.month}</span>
+              <span className="text-xs font-bold text-muted">{data.month}</span>
             </div>
           ))}
         </div>
 
-        <div className="flex gap-4 mt-3 pt-3 border-t border-[#e0e0e0]">
+        <div className="flex gap-4 mt-3 pt-3 border-t border-line">
           {monthlyData.map((data) => (
             <div key={data.month} className="flex-1 text-center">
-              <p className="text-xs font-bold text-[#0f5238]">+{data.startups}</p>
-              <p className="text-[10px] text-[#707973]">+{data.members}</p>
+              <p className="text-xs font-bold text-emerald">+{data.startups}</p>
+              <p className="text-[10px] text-muted">+{data.members}</p>
             </div>
           ))}
         </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-white rounded-xl border border-[#bfc9c1]/20 p-6 shadow-sm">
-          <h3 className="text-lg font-bold text-[#002112] mb-5">Top Startup Categories</h3>
+        <div className="bg-white rounded-xl border border-line-strong/20 p-6 shadow-sm">
+          <h3 className="text-lg font-bold text-ink mb-5">Top Startup Categories</h3>
           <div className="space-y-3">
             {topCategories.map((category) => (
               <div key={category.label}>
                 <div className="flex justify-between items-center mb-1">
-                  <span className="text-sm font-bold text-[#002112]">{category.label}</span>
-                  <span className="text-sm font-bold text-[#0f5238]">{category.count}</span>
+                  <span className="text-sm font-bold text-ink">{category.label}</span>
+                  <span className="text-sm font-bold text-emerald">{category.count}</span>
                 </div>
-                <div className="w-full bg-[#f5faf6] rounded-full h-2">
-                  <div className="bg-[#0f5238] h-2 rounded-full transition-all" style={{ width: `${category.pct}%` }} />
+                <div className="w-full bg-paper rounded-full h-2">
+                  <div className="bg-emerald h-2 rounded-full transition-all" style={{ width: `${category.pct}%` }} />
                 </div>
               </div>
             ))}
           </div>
         </div>
 
-        <div className="bg-white rounded-xl border border-[#bfc9c1]/20 p-6 shadow-sm">
-          <h3 className="text-lg font-bold text-[#002112] mb-5">Region Distribution</h3>
+        <div className="bg-white rounded-xl border border-line-strong/20 p-6 shadow-sm">
+          <h3 className="text-lg font-bold text-ink mb-5">Region Distribution</h3>
           <div className="space-y-3">
             {regionDistribution.map((item) => (
               <div key={item.region}>
                 <div className="flex justify-between items-center mb-1">
-                  <span className="text-sm font-bold text-[#002112]">{item.region}</span>
-                  <span className="text-sm text-[#404943]">{item.count} <span className="text-[#707973]">({item.pct}%)</span></span>
+                  <span className="text-sm font-bold text-ink">{item.region}</span>
+                  <span className="text-sm text-ink-soft">{item.count} <span className="text-muted">({item.pct}%)</span></span>
                 </div>
-                <div className="w-full bg-[#f5faf6] rounded-full h-2">
-                  <div className="bg-[#2d6a4f] h-2 rounded-full transition-all" style={{ width: `${item.pct}%` }} />
+                <div className="w-full bg-paper rounded-full h-2">
+                  <div className="bg-emerald-hover h-2 rounded-full transition-all" style={{ width: `${item.pct}%` }} />
                 </div>
               </div>
             ))}

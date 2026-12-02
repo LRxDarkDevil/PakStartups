@@ -10,7 +10,8 @@ async function main() {
   let skipped = 0;
   for (const snap of users.docs) {
     const u = snap.data();
-    if (u.privacyPrefs?.profileVisibility === "Private") { skipped++; continue; }
+    const vis = u.privacyPrefs?.profileVisibility;
+    if (vis && vis !== "Public") { skipped++; continue; }
     const links: Record<string, string> = {};
     for (const [k, v] of Object.entries(u.socialLinks ?? {})) {
       if (typeof v === "string" && /^https?:\/\//i.test(v)) links[k] = v.slice(0, 300);

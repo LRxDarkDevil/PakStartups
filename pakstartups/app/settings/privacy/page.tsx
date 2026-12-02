@@ -1,71 +1,74 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { doc, setDoc, serverTimestamp } from "firebase/firestore";
+import { useState } from "react";
+import { doc, serverTimestamp, setDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase/config";
 import { useAuth } from "@/lib/context/AuthContext";
+import { Button } from "@/components/ui/Button";
+import { cn } from "@/lib/cn";
 
-export default function PrivacyPage() {
+const OPTIONS = [
+  { value: "Public", title: "Public", desc: "Anyone can see your name, photo, bio, city, skills and social links on your profile page." },
+  { value: "Private", title: "Private", desc: "Your profile page is hidden. Your startup listings still show, without a link to you." },
+] as const;
+
+export default function PrivacySettingsPage() {
   const { user, profile } = useAuth();
-  const [form, setForm] = useState({ profileVisibility: "Public", emailVisibility: "Hidden" });
+  // Older accounts may have "Platform Members Only"; treat anything but Public as Private.
+  const current = profile?.privacyPrefs?.profileVisibility === "Public" || !profile?.privacyPrefs?.profileVisibility ? "Public" : "Private";
+  const [choice, setChoice] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const value = choice ?? current;
 
-  useEffect(() => {
-    setForm({
-      profileVisibility: profile?.privacyPrefs?.profileVisibility ?? "Public",
-      emailVisibility: profile?.privacyPrefs?.emailVisibility ?? "Hidden",
-    });
-  }, [profile]);
-
-  const handleSave = async () => {
+  const save = async () => {
     if (!user) return;
     setSaving(true);
     try {
-      await setDoc(doc(db, "users", user.uid), {
-        privacyPrefs: form,
-        updatedAt: serverTimestamp(),
-      }, { merge: true });
+      await setDoc(doc(db, "users", user.uid), { privacyPrefs: { profileVisibility: value }, updatedAt: serverTimestamp() }, { merge: true });
+      setSaved(true);
     } finally {
       setSaving(false);
     }
   };
 
   return (
-    <div className="bg-white rounded-2xl p-8 shadow-[0_4px_24px_rgba(15,82,56,0.06)]">
-      <h2 className="text-2xl font-bold text-[#002112] mb-2">Privacy & Visibility</h2>
-      <p className="text-[#707973] text-sm mb-8">Control who can see your profile and activity across the ecosystem.</p>
-
-      <div className="space-y-6 max-w-2xl">
-        <div className="flex items-start justify-between py-4 border-b border-[#e0e0e0]">
-            <div>
-                <h4 className="font-bold text-[#002112]">Profile Visibility</h4>
-                <p className="text-sm text-[#707973]">Make your profile discoverable in the Co-Founder match directory.</p>
-            </div>
-            <select value={form.profileVisibility} onChange={(e) => setForm((prev) => ({ ...prev, profileVisibility: e.target.value }))} className="px-4 py-2 border border-[#bfc9c1] rounded-lg text-[#002112] font-semibold focus:ring-2 focus:ring-[#0f5238]/40 outline-none">
-                <option>Public</option>
-                <option>Platform Members Only</option>
-                <option>Private</option>
-            </select>
-        </div>
-
-        <div className="flex items-start justify-between py-4 border-b border-[#e0e0e0]">
-            <div>
-                <h4 className="font-bold text-[#002112]">Show Email Address</h4>
-                <p className="text-sm text-[#707973]">Allow other users to see your email address on your profile page.</p>
-            </div>
-            <select value={form.emailVisibility} onChange={(e) => setForm((prev) => ({ ...prev, emailVisibility: e.target.value }))} className="px-4 py-2 border border-[#bfc9c1] rounded-lg text-[#002112] font-semibold focus:ring-2 focus:ring-[#0f5238]/40 outline-none">
-                <option>Hidden</option>
-                <option>Visible to Connections</option>
-                <option>Public</option>
-            </select>
-        </div>
-
-        <div className="pt-4">
-            <button onClick={() => void handleSave()} disabled={saving} className="bg-[#0f5238] text-white px-8 py-3 rounded-lg font-bold hover:bg-[#2d6a4f] transition-all disabled:opacity-60">
-            {saving ? "Saving…" : "Save Privacy Settings"}
-            </button>
-        </div>
+    <section className="rounded-[var(--radius-card)] border border-line bg-surface p-5 sm:p-7">
+      <h2 className="font-display text-xl font-semibold text-ink">Profile visibility</h2>
+      <p className="mt-1 text-sm text-ink-soft">Your email address is never shown to other members. Your workspace is always private.</p>
+      <fieldset className="mt-5 space-y-3">
+        <legend className="sr-only">Who can see your profile</legend>
+        {OPTIONS.map((o) => (
+          <label
+            key={o.value}
+            className={cn("flex cursor-pointer gap-3 rounded-2xl border p-4", value === o.value ? "border-emerald bg-mint-soft" : "border-line hover:border-line-strong")}
+          >
+            <input
+              type="radio"
+              name="visibility"
+              value={o.value}
+              checked={value === o.value}
+              onChange={() => {
+                setChoice(o.value);
+                setSaved(false);
+              }}
+              className="mt-1 h-4 w-4 accent-emerald"
+            />
+            <span>
+              <span className="block font-semibold text-ink">{o.title}</span>
+              <span className="mt-0.5 block text-sm text-ink-soft">{o.desc}</span>
+            </span>
+          </label>
+        ))}
+      </fieldset>
+      <div className="mt-5 flex items-center gap-4">
+        <Button onClick={save} loading={saving}>
+          Save
+        </Button>
+        <p className="text-sm text-muted" aria-live="polite">
+          {saved ? "Saved." : ""}
+        </p>
       </div>
-    </div>
+    </section>
   );
 }

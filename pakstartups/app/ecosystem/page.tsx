@@ -10,9 +10,9 @@ export default function EcosystemPage() {
   return (
     <>
       {/* Header */}
-      <section className="bg-[#d5fde2] py-20 px-8 text-center">
-        <h1 className="text-5xl md:text-6xl font-black text-[#002112] tracking-tight mb-4">Ecosystem Directory</h1>
-        <p className="text-[#404943] text-lg max-w-2xl mx-auto">
+      <section className="bg-mint py-20 px-8 text-center">
+        <h1 className="text-5xl md:text-6xl font-black text-ink tracking-tight mb-4">Ecosystem Directory</h1>
+        <p className="text-ink-soft text-lg max-w-2xl mx-auto">
           Find the organizations that will help you grow. Our curated database connects founders with Pakistan&apos;s top-tier support systems.
         </p>
       </section>

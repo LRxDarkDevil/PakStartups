@@ -122,7 +122,7 @@ export default function EventActions({
     }
   };
 
-  const primaryClass = "inline-flex min-h-12 w-full items-center justify-center rounded-lg bg-[#0f5238] px-5 py-3 text-center font-bold text-white transition hover:bg-[#0b422d] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#77c99a] disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none";
+  const primaryClass = "inline-flex min-h-12 w-full items-center justify-center rounded-lg bg-emerald px-5 py-3 text-center font-bold text-white transition hover:bg-emerald-deep focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-mint disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none";
 
   return (
     <div aria-label="Event registration and sharing">
@@ -154,13 +154,13 @@ export default function EventActions({
         </button>
       )}
 
-      <p className="mt-3 text-sm text-[#587065]">
+      <p className="mt-3 text-sm text-muted">
         {availability.reason || (bookingMode === "external-booking"
           ? "Registration is completed on the organizer's website."
           : "Your RSVP is stored by PakStartups and can be cancelled later.")}
       </p>
 
-      <p className="mt-3 text-sm font-semibold text-[#002112]">
+      <p className="mt-3 text-sm font-semibold text-ink">
         {rsvpCount} {rsvpCount === 1 ? "person has" : "people have"} RSVP’d
         {capacity ? ` · ${Math.max(0, capacity - rsvpCount)} places remaining` : ""}
       </p>
@@ -168,11 +168,11 @@ export default function EventActions({
       <button
         type="button"
         onClick={() => void handleShare()}
-        className="mt-4 min-h-12 w-full rounded-lg bg-[#d5fde2] px-5 py-3 font-bold text-[#0f5238] transition hover:bg-[#c5f4d4] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#77c99a] motion-reduce:transition-none"
+        className="mt-4 min-h-12 w-full rounded-lg bg-mint px-5 py-3 font-bold text-emerald transition hover:bg-mint focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-mint motion-reduce:transition-none"
       >
         Share or copy link
       </button>
-      <p className="mt-3 min-h-5 text-sm text-[#587065]" aria-live="polite">{status}</p>
+      <p className="mt-3 min-h-5 text-sm text-muted" aria-live="polite">{status}</p>
     </div>
   );
 }

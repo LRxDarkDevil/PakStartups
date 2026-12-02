@@ -297,7 +297,9 @@ service cloud.firestore {
           && request.resource.data.keys().hasOnly(['taskId', 'from', 'to', 'at'])
           && request.resource.data.taskId in taskIds()
           && request.resource.data.to in ['not_started', 'in_progress', 'done', 'not_applicable'];
-        allow update, delete: if false;
+        allow update: if false;
+        // Owners may delete history only as part of deleting their workspace/account.
+        allow delete: if ownsWorkspace(wsId);
       }
 
       // R3: update drafts stay private until submitted for review.

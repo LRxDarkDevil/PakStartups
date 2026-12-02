@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/Icon";
 import { useEffect } from "react";
 
 export type StartupDetail = {
@@ -79,13 +80,13 @@ export default function StartupDetailsModal({
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-2xl bg-white rounded-2xl shadow-2xl overflow-hidden border border-[#bfc9c1]/30 my-8 max-h-[90vh] flex flex-col"
+        className="relative w-full max-w-2xl bg-white rounded-2xl shadow-2xl overflow-hidden border border-line-strong/30 my-8 max-h-[90vh] flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header Banner */}
-        <div className="bg-[#d5fde2] p-6 border-b border-[#bfc9c1]/20 flex items-start justify-between relative">
+        <div className="bg-mint p-6 border-b border-line-strong/20 flex items-start justify-between relative">
           <div className="flex items-start gap-4 pr-8">
-            <div className="w-16 h-16 rounded-xl bg-white shadow-md flex items-center justify-center overflow-hidden border border-[#bfc9c1]/20 shrink-0">
+            <div className="w-16 h-16 rounded-xl bg-white shadow-md flex items-center justify-center overflow-hidden border border-line-strong/20 shrink-0">
               {startup.logo ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
@@ -94,14 +95,12 @@ export default function StartupDetailsModal({
                   className="w-full h-full object-cover"
                 />
               ) : (
-                <span className="material-symbols-outlined text-[#0f5238] text-3xl">
-                  rocket_launch
-                </span>
+                <Icon name="rocket_launch" className="text-emerald text-3xl" />
               )}
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <h3 className="text-2xl font-black text-[#002112] tracking-tight">
+                <h3 className="text-2xl font-black text-ink tracking-tight">
                   {startup.name}
                 </h3>
                 <span
@@ -117,7 +116,7 @@ export default function StartupDetailsModal({
                 </span>
               </div>
               {startup.tagline && (
-                <p className="text-sm font-medium text-[#404943] mt-1">
+                <p className="text-sm font-medium text-ink-soft mt-1">
                   {startup.tagline}
                 </p>
               )}
@@ -125,10 +124,10 @@ export default function StartupDetailsModal({
           </div>
           <button
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-white/80 hover:bg-white text-[#002112] flex items-center justify-center transition-colors shadow-sm shrink-0"
+            className="w-8 h-8 rounded-full bg-white/80 hover:bg-white text-ink flex items-center justify-center transition-colors shadow-sm shrink-0"
             aria-label="Close modal"
           >
-            <span className="material-symbols-outlined text-lg">close</span>
+            <Icon name="close" className="text-lg" />
           </button>
         </div>
 
@@ -136,15 +135,15 @@ export default function StartupDetailsModal({
         <div className="p-6 space-y-6 overflow-y-auto flex-1">
           {/* Quick Badges Bar */}
           <div className="flex flex-wrap gap-2 pt-1">
-            <span className="px-3 py-1 rounded-md bg-[#b4ef9d]/40 text-[#0e5138] text-xs font-bold">
+            <span className="px-3 py-1 rounded-md bg-mint/40 text-emerald-deep text-xs font-bold">
               Category: {startup.category}
             </span>
-            <span className="px-3 py-1 rounded-md bg-[#c4ecd2]/40 text-[#2b4e3b] text-xs font-bold">
+            <span className="px-3 py-1 rounded-md bg-mint/40 text-emerald-deep text-xs font-bold">
               Stage: {startup.stage}
             </span>
             {startup.city && (
-              <span className="px-3 py-1 rounded-md bg-[#e3eae6] text-[#404943] text-xs font-bold flex items-center gap-1">
-                <span className="material-symbols-outlined text-xs">location_on</span>
+              <span className="px-3 py-1 rounded-md bg-sand text-ink-soft text-xs font-bold flex items-center gap-1">
+                <Icon name="location_on" className="text-xs" />
                 {startup.city}
                 {startup.region ? `, ${startup.region}` : ""}
               </span>
@@ -158,10 +157,10 @@ export default function StartupDetailsModal({
 
           {/* Description Section */}
           <div>
-            <h4 className="text-xs font-bold uppercase tracking-widest text-[#707973] mb-2">
+            <h4 className="text-xs font-bold uppercase tracking-widest text-muted mb-2">
               About Startup
             </h4>
-            <p className="text-[#002112] text-sm leading-relaxed whitespace-pre-line bg-[#f8fcf9] p-4 rounded-xl border border-[#bfc9c1]/20">
+            <p className="text-ink text-sm leading-relaxed whitespace-pre-line bg-paper p-4 rounded-xl border border-line-strong/20">
               {startup.desc || "No description provided."}
             </p>
           </div>
@@ -169,42 +168,42 @@ export default function StartupDetailsModal({
           {/* Key Information Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {/* Owner & Submission Info */}
-            <div className="bg-[#f5fbf7] p-4 rounded-xl border border-[#bfc9c1]/20 space-y-2">
-              <h5 className="text-xs font-bold uppercase tracking-wider text-[#0f5238]">
+            <div className="bg-paper p-4 rounded-xl border border-line-strong/20 space-y-2">
+              <h5 className="text-xs font-bold uppercase tracking-wider text-emerald">
                 Submission Info
               </h5>
-              <div className="text-sm space-y-1 text-[#002112]">
+              <div className="text-sm space-y-1 text-ink">
                 <p className="flex justify-between">
-                  <span className="text-[#707973] text-xs font-medium">Submitted By:</span>
+                  <span className="text-muted text-xs font-medium">Submitted By:</span>
                   <span className="font-bold">{startup.ownerName}</span>
                 </p>
                 {startup.ownerId && (
                   <p className="flex justify-between">
-                    <span className="text-[#707973] text-xs font-medium">User ID:</span>
-                    <span className="font-mono text-xs text-[#404943] truncate max-w-[150px]">
+                    <span className="text-muted text-xs font-medium">User ID:</span>
+                    <span className="font-mono text-xs text-ink-soft truncate max-w-[150px]">
                       {startup.ownerId}
                     </span>
                   </p>
                 )}
                 <p className="flex justify-between">
-                  <span className="text-[#707973] text-xs font-medium">Submitted Date:</span>
+                  <span className="text-muted text-xs font-medium">Submitted Date:</span>
                   <span className="text-xs">{formatDate(startup.createdAt)}</span>
                 </p>
               </div>
             </div>
 
             {/* Team & Founders */}
-            <div className="bg-[#f5fbf7] p-4 rounded-xl border border-[#bfc9c1]/20 space-y-2">
-              <h5 className="text-xs font-bold uppercase tracking-wider text-[#0f5238]">
+            <div className="bg-paper p-4 rounded-xl border border-line-strong/20 space-y-2">
+              <h5 className="text-xs font-bold uppercase tracking-wider text-emerald">
                 Team & Founders
               </h5>
-              <div className="text-sm space-y-1 text-[#002112]">
+              <div className="text-sm space-y-1 text-ink">
                 <p className="flex justify-between">
-                  <span className="text-[#707973] text-xs font-medium">Team Size:</span>
+                  <span className="text-muted text-xs font-medium">Team Size:</span>
                   <span className="font-bold">{startup.teamSize || "Not specified"}</span>
                 </p>
                 <div>
-                  <span className="text-[#707973] text-xs font-medium block mb-1">
+                  <span className="text-muted text-xs font-medium block mb-1">
                     Founders:
                   </span>
                   {foundersList.length > 0 ? (
@@ -212,17 +211,15 @@ export default function StartupDetailsModal({
                       {foundersList.map((founder, idx) => (
                         <span
                           key={idx}
-                          className="inline-flex items-center gap-1 bg-white px-2 py-0.5 rounded border border-[#bfc9c1]/30 text-xs font-medium text-[#002112]"
+                          className="inline-flex items-center gap-1 bg-white px-2 py-0.5 rounded border border-line-strong/30 text-xs font-medium text-ink"
                         >
-                          <span className="material-symbols-outlined text-xs text-[#0f5238]">
-                            person
-                          </span>
+                          <Icon name="person" className="text-xs text-emerald" />
                           {founder}
                         </span>
                       ))}
                     </div>
                   ) : (
-                    <span className="text-xs text-[#707973] italic">
+                    <span className="text-xs text-muted italic">
                       No founder names listed
                     </span>
                   )}
@@ -234,7 +231,7 @@ export default function StartupDetailsModal({
           {/* Links & Social Media */}
           {(startup.website || startup.linkedin || startup.slug) && (
             <div>
-              <h4 className="text-xs font-bold uppercase tracking-widest text-[#707973] mb-2">
+              <h4 className="text-xs font-bold uppercase tracking-widest text-muted mb-2">
                 External Links & Preview
               </h4>
               <div className="flex flex-wrap gap-3">
@@ -247,11 +244,11 @@ export default function StartupDetailsModal({
                     }
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#d5fde2] text-[#0f5238] text-xs font-bold hover:bg-[#b4ef9d] transition-colors"
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-mint text-emerald text-xs font-bold hover:bg-mint transition-colors"
                   >
-                    <span className="material-symbols-outlined text-sm">language</span>
+                    <Icon name="language" className="text-sm" />
                     Website
-                    <span className="material-symbols-outlined text-xs">open_in_new</span>
+                    <Icon name="open_in_new" className="text-xs" />
                   </a>
                 )}
                 {startup.linkedin && (
@@ -265,9 +262,9 @@ export default function StartupDetailsModal({
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-50 text-blue-700 text-xs font-bold hover:bg-blue-100 transition-colors"
                   >
-                    <span className="material-symbols-outlined text-sm">share</span>
+                    <Icon name="share" className="text-sm" />
                     LinkedIn
-                    <span className="material-symbols-outlined text-xs">open_in_new</span>
+                    <Icon name="open_in_new" className="text-xs" />
                   </a>
                 )}
                 {startup.slug && (
@@ -275,11 +272,11 @@ export default function StartupDetailsModal({
                     href={`/startups/${startup.slug}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#002112] text-white text-xs font-bold hover:bg-[#0f5238] transition-colors"
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-ink text-white text-xs font-bold hover:bg-emerald transition-colors"
                   >
-                    <span className="material-symbols-outlined text-sm">visibility</span>
+                    <Icon name="visibility" className="text-sm" />
                     View Public Page
-                    <span className="material-symbols-outlined text-xs">open_in_new</span>
+                    <Icon name="open_in_new" className="text-xs" />
                   </a>
                 )}
               </div>
@@ -288,10 +285,10 @@ export default function StartupDetailsModal({
         </div>
 
         {/* Modal Action Footer */}
-        <div className="bg-[#f5fbf7] p-4 border-t border-[#bfc9c1]/20 flex items-center justify-between gap-4">
+        <div className="bg-paper p-4 border-t border-line-strong/20 flex items-center justify-between gap-4">
           <button
             onClick={onClose}
-            className="px-5 py-2 rounded-xl text-xs font-bold text-[#404943] hover:bg-[#e3eae6] transition-colors"
+            className="px-5 py-2 rounded-xl text-xs font-bold text-ink-soft hover:bg-sand transition-colors"
           >
             Close
           </button>
@@ -316,7 +313,7 @@ export default function StartupDetailsModal({
                     onClose();
                   }}
                   disabled={isUpdating}
-                  className="px-6 py-2.5 rounded-xl bg-[#0f5238] text-white text-xs font-bold hover:bg-[#2d6a4f] shadow-md transition-all disabled:opacity-50"
+                  className="px-6 py-2.5 rounded-xl bg-emerald text-white text-xs font-bold hover:bg-emerald-hover shadow-md transition-all disabled:opacity-50"
                 >
                   {isUpdating ? "Processing..." : "Approve Startup"}
                 </button>

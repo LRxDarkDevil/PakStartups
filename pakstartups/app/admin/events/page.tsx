@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/Icon";
 import { useEffect, useState } from "react";
 import {
   collection,
@@ -303,109 +304,109 @@ export default function AdminEventsPage() {
     }
   };
 
-  const fieldClass = "w-full rounded-lg border border-[#bfc9c1] bg-white px-4 py-3 text-[#002112] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#77c99a] disabled:bg-[#f3f6f4]";
+  const fieldClass = "w-full rounded-lg border border-line-strong bg-white px-4 py-3 text-ink focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-mint disabled:bg-sand";
 
   return (
     <div className="space-y-8 p-5 sm:p-8">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h2 className="text-3xl font-extrabold tracking-tight text-[#002112]">Events Management</h2>
-          <p className="mt-1 font-medium text-[#404943]">Create, review, edit, approve, and feature community event submissions.</p>
+          <h2 className="text-3xl font-extrabold tracking-tight text-ink">Events Management</h2>
+          <p className="mt-1 font-medium text-ink-soft">Create, review, edit, approve, and feature community event submissions.</p>
         </div>
-        <button type="button" onClick={openCreate} className="min-h-11 rounded-lg bg-[#0f5238] px-5 py-3 font-bold text-white transition hover:bg-[#0b422d] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#77c99a] motion-reduce:transition-none">Create event</button>
+        <button type="button" onClick={openCreate} className="min-h-11 rounded-lg bg-emerald px-5 py-3 font-bold text-white transition hover:bg-emerald-deep focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-mint motion-reduce:transition-none">Create event</button>
       </div>
 
-      {message && <p role="status" className="rounded-xl border border-[#dbeee2] bg-white p-4 font-semibold text-[#0f5238]">{message}</p>}
+      {message && <p role="status" className="rounded-xl border border-mint-soft bg-white p-4 font-semibold text-emerald">{message}</p>}
 
       {editorOpen && (
-        <section aria-labelledby="event-editor-heading" className="rounded-2xl border border-[#b7cbbd] bg-[#f9fcfa] p-5 sm:p-8">
+        <section aria-labelledby="event-editor-heading" className="rounded-2xl border border-line-strong bg-paper p-5 sm:p-8">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <p className="text-sm font-bold uppercase tracking-widest text-[#0f5238]">{editingId ? "Edit event" : "New event"}</p>
-              <h3 id="event-editor-heading" className="mt-1 text-2xl font-black text-[#002112]">Expanded event details</h3>
+              <p className="text-sm font-bold uppercase tracking-widest text-emerald">{editingId ? "Edit event" : "New event"}</p>
+              <h3 id="event-editor-heading" className="mt-1 text-2xl font-black text-ink">Expanded event details</h3>
             </div>
-            <button type="button" onClick={() => setEditorOpen(false)} className="min-h-11 rounded-lg px-3 font-bold text-[#0f5238] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#77c99a]">Close</button>
+            <button type="button" onClick={() => setEditorOpen(false)} className="min-h-11 rounded-lg px-3 font-bold text-emerald focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-mint">Close</button>
           </div>
 
           <form onSubmit={saveEditor} className="mt-6 space-y-6">
             <div className="grid gap-4 md:grid-cols-2">
-              <label className="text-sm font-bold text-[#002112]">Title<input required minLength={5} maxLength={200} value={form.title} onChange={(event) => setForm((current) => ({ ...current, title: event.target.value }))} className={`${fieldClass} mt-2`} /></label>
-              <label className="text-sm font-bold text-[#002112]">Organizer name<input required value={form.organizerName} onChange={(event) => setForm((current) => ({ ...current, organizerName: event.target.value }))} className={`${fieldClass} mt-2`} /></label>
+              <label className="text-sm font-bold text-ink">Title<input required minLength={5} maxLength={200} value={form.title} onChange={(event) => setForm((current) => ({ ...current, title: event.target.value }))} className={`${fieldClass} mt-2`} /></label>
+              <label className="text-sm font-bold text-ink">Organizer name<input required value={form.organizerName} onChange={(event) => setForm((current) => ({ ...current, organizerName: event.target.value }))} className={`${fieldClass} mt-2`} /></label>
             </div>
-            <label className="block text-sm font-bold text-[#002112]">Description<textarea required minLength={20} maxLength={3000} value={form.desc} onChange={(event) => setForm((current) => ({ ...current, desc: event.target.value }))} className={`${fieldClass} mt-2 min-h-32`} /></label>
+            <label className="block text-sm font-bold text-ink">Description<textarea required minLength={20} maxLength={3000} value={form.desc} onChange={(event) => setForm((current) => ({ ...current, desc: event.target.value }))} className={`${fieldClass} mt-2 min-h-32`} /></label>
 
             <div className="grid gap-4 md:grid-cols-3">
-              <label className="text-sm font-bold text-[#002112]">Type<select value={form.type} onChange={(event) => setForm((current) => ({ ...current, type: event.target.value as EventType }))} className={`${fieldClass} mt-2`}>{EVENT_TYPES.map((type) => <option key={type}>{type}</option>)}</select></label>
-              <label className="text-sm font-bold text-[#002112]">Start date and time<input type="datetime-local" required value={form.startsAt} onChange={(event) => setForm((current) => ({ ...current, startsAt: event.target.value }))} className={`${fieldClass} mt-2`} /></label>
-              <label className="text-sm font-bold text-[#002112]">IANA timezone<input required value={form.timezone} onChange={(event) => setForm((current) => ({ ...current, timezone: event.target.value }))} className={`${fieldClass} mt-2`} placeholder="Asia/Karachi" /></label>
+              <label className="text-sm font-bold text-ink">Type<select value={form.type} onChange={(event) => setForm((current) => ({ ...current, type: event.target.value as EventType }))} className={`${fieldClass} mt-2`}>{EVENT_TYPES.map((type) => <option key={type}>{type}</option>)}</select></label>
+              <label className="text-sm font-bold text-ink">Start date and time<input type="datetime-local" required value={form.startsAt} onChange={(event) => setForm((current) => ({ ...current, startsAt: event.target.value }))} className={`${fieldClass} mt-2`} /></label>
+              <label className="text-sm font-bold text-ink">IANA timezone<input required value={form.timezone} onChange={(event) => setForm((current) => ({ ...current, timezone: event.target.value }))} className={`${fieldClass} mt-2`} placeholder="Asia/Karachi" /></label>
             </div>
 
-            <label className="flex min-h-11 items-center gap-3 font-bold text-[#002112]"><input type="checkbox" checked={form.isOnline} onChange={(event) => setForm((current) => ({ ...current, isOnline: event.target.checked, regionId: event.target.checked ? "remote-online" : "", location: event.target.checked && !current.location ? "Online event" : current.location }))} /> Online event</label>
+            <label className="flex min-h-11 items-center gap-3 font-bold text-ink"><input type="checkbox" checked={form.isOnline} onChange={(event) => setForm((current) => ({ ...current, isOnline: event.target.checked, regionId: event.target.checked ? "remote-online" : "", location: event.target.checked && !current.location ? "Online event" : current.location }))} /> Online event</label>
 
             <div className="grid gap-4 md:grid-cols-3">
-              <label className="text-sm font-bold text-[#002112]">Region<select required={!form.isOnline} disabled={form.isOnline} value={form.isOnline ? "remote-online" : form.regionId} onChange={(event) => setForm((current) => ({ ...current, regionId: event.target.value as EditorForm["regionId"] }))} className={`${fieldClass} mt-2`}><option value="">Select region</option>{REGIONS.map((region) => <option key={region.id} value={region.id}>{region.label}</option>)}</select></label>
-              <label className="text-sm font-bold text-[#002112]">City<input value={form.city} onChange={(event) => setForm((current) => ({ ...current, city: event.target.value }))} className={`${fieldClass} mt-2`} /></label>
-              <label className="text-sm font-bold text-[#002112]">Venue or access destination<input required value={form.location} onChange={(event) => setForm((current) => ({ ...current, location: event.target.value }))} className={`${fieldClass} mt-2`} /></label>
+              <label className="text-sm font-bold text-ink">Region<select required={!form.isOnline} disabled={form.isOnline} value={form.isOnline ? "remote-online" : form.regionId} onChange={(event) => setForm((current) => ({ ...current, regionId: event.target.value as EditorForm["regionId"] }))} className={`${fieldClass} mt-2`}><option value="">Select region</option>{REGIONS.map((region) => <option key={region.id} value={region.id}>{region.label}</option>)}</select></label>
+              <label className="text-sm font-bold text-ink">City<input value={form.city} onChange={(event) => setForm((current) => ({ ...current, city: event.target.value }))} className={`${fieldClass} mt-2`} /></label>
+              <label className="text-sm font-bold text-ink">Venue or access destination<input required value={form.location} onChange={(event) => setForm((current) => ({ ...current, location: event.target.value }))} className={`${fieldClass} mt-2`} /></label>
             </div>
 
-            {form.isOnline && <label className="block text-sm font-bold text-[#002112]">Online access policy<textarea value={form.onlineAccessPolicy} onChange={(event) => setForm((current) => ({ ...current, onlineAccessPolicy: event.target.value }))} className={`${fieldClass} mt-2 min-h-24`} /></label>}
+            {form.isOnline && <label className="block text-sm font-bold text-ink">Online access policy<textarea value={form.onlineAccessPolicy} onChange={(event) => setForm((current) => ({ ...current, onlineAccessPolicy: event.target.value }))} className={`${fieldClass} mt-2 min-h-24`} /></label>}
 
             <div className="grid gap-4 md:grid-cols-2">
-              <label className="text-sm font-bold text-[#002112]">Agenda, one item per line<textarea value={form.agenda} onChange={(event) => setForm((current) => ({ ...current, agenda: event.target.value }))} className={`${fieldClass} mt-2 min-h-32`} /></label>
-              <label className="text-sm font-bold text-[#002112]">Speakers, one per line: Name | Role | Organization<textarea value={form.speakers} onChange={(event) => setForm((current) => ({ ...current, speakers: event.target.value }))} className={`${fieldClass} mt-2 min-h-32`} /></label>
+              <label className="text-sm font-bold text-ink">Agenda, one item per line<textarea value={form.agenda} onChange={(event) => setForm((current) => ({ ...current, agenda: event.target.value }))} className={`${fieldClass} mt-2 min-h-32`} /></label>
+              <label className="text-sm font-bold text-ink">Speakers, one per line: Name | Role | Organization<textarea value={form.speakers} onChange={(event) => setForm((current) => ({ ...current, speakers: event.target.value }))} className={`${fieldClass} mt-2 min-h-32`} /></label>
             </div>
 
             <div className="grid gap-4 md:grid-cols-4">
-              <label className="text-sm font-bold text-[#002112]">Capacity<input type="number" min="1" step="1" value={form.capacity} onChange={(event) => setForm((current) => ({ ...current, capacity: event.target.value }))} className={`${fieldClass} mt-2`} /></label>
-              <label className="text-sm font-bold text-[#002112]">Price type<select value={form.priceType} onChange={(event) => setForm((current) => ({ ...current, priceType: event.target.value as EventPriceType, priceAmount: event.target.value === "free" ? "" : current.priceAmount }))} className={`${fieldClass} mt-2`}><option value="free">Free</option><option value="paid">Paid</option></select></label>
-              <label className="text-sm font-bold text-[#002112]">Price in PKR<input type="number" min="1" disabled={form.priceType === "free"} required={form.priceType === "paid"} value={form.priceAmount} onChange={(event) => setForm((current) => ({ ...current, priceAmount: event.target.value }))} className={`${fieldClass} mt-2`} /></label>
-              <label className="text-sm font-bold text-[#002112]">Registration deadline<input type="datetime-local" value={form.registrationDeadline} onChange={(event) => setForm((current) => ({ ...current, registrationDeadline: event.target.value }))} className={`${fieldClass} mt-2`} /></label>
+              <label className="text-sm font-bold text-ink">Capacity<input type="number" min="1" step="1" value={form.capacity} onChange={(event) => setForm((current) => ({ ...current, capacity: event.target.value }))} className={`${fieldClass} mt-2`} /></label>
+              <label className="text-sm font-bold text-ink">Price type<select value={form.priceType} onChange={(event) => setForm((current) => ({ ...current, priceType: event.target.value as EventPriceType, priceAmount: event.target.value === "free" ? "" : current.priceAmount }))} className={`${fieldClass} mt-2`}><option value="free">Free</option><option value="paid">Paid</option></select></label>
+              <label className="text-sm font-bold text-ink">Price in PKR<input type="number" min="1" disabled={form.priceType === "free"} required={form.priceType === "paid"} value={form.priceAmount} onChange={(event) => setForm((current) => ({ ...current, priceAmount: event.target.value }))} className={`${fieldClass} mt-2`} /></label>
+              <label className="text-sm font-bold text-ink">Registration deadline<input type="datetime-local" value={form.registrationDeadline} onChange={(event) => setForm((current) => ({ ...current, registrationDeadline: event.target.value }))} className={`${fieldClass} mt-2`} /></label>
             </div>
 
             <div className="grid gap-4 md:grid-cols-2">
-              <label className="text-sm font-bold text-[#002112]">Registration method<select value={form.bookingMode} onChange={(event) => setForm((current) => ({ ...current, bookingMode: event.target.value as EventBookingMode, bookingUrl: event.target.value === "internal-rsvp" ? "" : current.bookingUrl }))} className={`${fieldClass} mt-2`}><option value="internal-rsvp">PakStartups RSVP</option><option value="external-booking">External organizer booking</option></select></label>
-              <label className="text-sm font-bold text-[#002112]">External HTTPS booking URL<input type="url" disabled={form.bookingMode === "internal-rsvp"} required={form.bookingMode === "external-booking"} value={form.bookingUrl} onChange={(event) => setForm((current) => ({ ...current, bookingUrl: event.target.value }))} className={`${fieldClass} mt-2`} placeholder="https://" /></label>
+              <label className="text-sm font-bold text-ink">Registration method<select value={form.bookingMode} onChange={(event) => setForm((current) => ({ ...current, bookingMode: event.target.value as EventBookingMode, bookingUrl: event.target.value === "internal-rsvp" ? "" : current.bookingUrl }))} className={`${fieldClass} mt-2`}><option value="internal-rsvp">PakStartups RSVP</option><option value="external-booking">External organizer booking</option></select></label>
+              <label className="text-sm font-bold text-ink">External HTTPS booking URL<input type="url" disabled={form.bookingMode === "internal-rsvp"} required={form.bookingMode === "external-booking"} value={form.bookingUrl} onChange={(event) => setForm((current) => ({ ...current, bookingUrl: event.target.value }))} className={`${fieldClass} mt-2`} placeholder="https://" /></label>
             </div>
 
-            <label className="block text-sm font-bold text-[#002112]">Accessibility details<textarea value={form.accessibilityDetails} onChange={(event) => setForm((current) => ({ ...current, accessibilityDetails: event.target.value }))} className={`${fieldClass} mt-2 min-h-24`} /></label>
+            <label className="block text-sm font-bold text-ink">Accessibility details<textarea value={form.accessibilityDetails} onChange={(event) => setForm((current) => ({ ...current, accessibilityDetails: event.target.value }))} className={`${fieldClass} mt-2 min-h-24`} /></label>
 
             <div className="grid gap-4 md:grid-cols-2">
-              <label className="text-sm font-bold text-[#002112]">Lifecycle state<select value={form.updateState} onChange={(event) => setForm((current) => ({ ...current, updateState: event.target.value as EventUpdateState }))} className={`${fieldClass} mt-2`}>{UPDATE_STATES.map((state) => <option key={state} value={state}>{state}</option>)}</select></label>
-              <label className="text-sm font-bold text-[#002112]">Public update or cancellation message<textarea value={form.updateMessage} onChange={(event) => setForm((current) => ({ ...current, updateMessage: event.target.value }))} className={`${fieldClass} mt-2 min-h-24`} /></label>
+              <label className="text-sm font-bold text-ink">Lifecycle state<select value={form.updateState} onChange={(event) => setForm((current) => ({ ...current, updateState: event.target.value as EventUpdateState }))} className={`${fieldClass} mt-2`}>{UPDATE_STATES.map((state) => <option key={state} value={state}>{state}</option>)}</select></label>
+              <label className="text-sm font-bold text-ink">Public update or cancellation message<textarea value={form.updateMessage} onChange={(event) => setForm((current) => ({ ...current, updateMessage: event.target.value }))} className={`${fieldClass} mt-2 min-h-24`} /></label>
             </div>
 
-            <button type="submit" disabled={editorBusy} className="min-h-12 rounded-lg bg-[#0f5238] px-6 py-3 font-bold text-white transition hover:bg-[#0b422d] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#77c99a] disabled:opacity-60 motion-reduce:transition-none">{editorBusy ? "Saving…" : editingId ? "Save event" : "Create pending event"}</button>
+            <button type="submit" disabled={editorBusy} className="min-h-12 rounded-lg bg-emerald px-6 py-3 font-bold text-white transition hover:bg-emerald-deep focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-mint disabled:opacity-60 motion-reduce:transition-none">{editorBusy ? "Saving…" : editingId ? "Save event" : "Create pending event"}</button>
           </form>
         </section>
       )}
 
-      <div className="flex gap-4 overflow-x-auto border-b border-[#e0e0e0]" role="tablist" aria-label="Event status filters">
+      <div className="flex gap-4 overflow-x-auto border-b border-line" role="tablist" aria-label="Event status filters">
         {(["pending", "approved", "all"] as const).map((statusTab) => (
-          <button key={statusTab} type="button" role="tab" aria-selected={tab === statusTab} onClick={() => setTab(statusTab)} className={`min-h-11 whitespace-nowrap border-b-2 px-1 pb-3 text-sm font-bold capitalize transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#77c99a] motion-reduce:transition-none ${tab === statusTab ? "border-[#0f5238] text-[#0f5238]" : "border-transparent text-[#404943] hover:text-[#0f5238]"}`}>{statusTab === "all" ? "All events" : statusTab === "pending" ? "Pending review" : "Approved"}</button>
+          <button key={statusTab} type="button" role="tab" aria-selected={tab === statusTab} onClick={() => setTab(statusTab)} className={`min-h-11 whitespace-nowrap border-b-2 px-1 pb-3 text-sm font-bold capitalize transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-mint motion-reduce:transition-none ${tab === statusTab ? "border-emerald text-emerald" : "border-transparent text-ink-soft hover:text-emerald"}`}>{statusTab === "all" ? "All events" : statusTab === "pending" ? "Pending review" : "Approved"}</button>
         ))}
       </div>
 
-      <div className="overflow-x-auto rounded-xl border border-[#bfc9c1]/20 bg-white">
+      <div className="overflow-x-auto rounded-xl border border-line-strong/20 bg-white">
         {loading ? (
-          <div className="p-12 text-center" aria-busy="true"><span className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-[#0f5238]/20 border-t-[#0f5238] motion-reduce:animate-none" /><span className="sr-only">Loading events</span></div>
+          <div className="p-12 text-center" aria-busy="true"><span className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-emerald/20 border-t-emerald motion-reduce:animate-none" /><span className="sr-only">Loading events</span></div>
         ) : events.length === 0 ? (
-          <div className="p-16 text-center"><span className="material-symbols-outlined text-5xl text-[#bfc9c1]" aria-hidden="true">event</span><p className="mt-2 text-[#404943]">No {tab} events found.</p></div>
+          <div className="p-16 text-center"><Icon name="event" className="text-5xl text-line-strong" /><p className="mt-2 text-ink-soft">No {tab} events found.</p></div>
         ) : (
           <table className="w-full min-w-[900px] border-collapse text-left">
-            <thead className="border-b border-[#bfc9c1]/20 bg-[#f5fbf7]"><tr>{["Title", "Organizer", "Type", "When", "State", "Status", "Actions"].map((heading) => <th key={heading} scope="col" className="px-6 py-4 text-xs font-semibold uppercase tracking-widest text-[#404943]">{heading}</th>)}</tr></thead>
-            <tbody className="divide-y divide-[#bfc9c1]/20">
+            <thead className="border-b border-line-strong/20 bg-paper"><tr>{["Title", "Organizer", "Type", "When", "State", "Status", "Actions"].map((heading) => <th key={heading} scope="col" className="px-6 py-4 text-xs font-semibold uppercase tracking-widest text-ink-soft">{heading}</th>)}</tr></thead>
+            <tbody className="divide-y divide-line-strong/20">
               {events.map((event) => (
-                <tr key={event.id} className="transition-colors hover:bg-[#f5fbf7] motion-reduce:transition-none">
-                  <td className="max-w-[260px] px-6 py-4"><div className="flex items-center gap-2">{event.isFeatured && <span title="Featured" className="material-symbols-outlined text-sm text-[#f59e0b]" aria-label="Featured">push_pin</span>}<span className="truncate font-bold text-[#002112]">{event.title}</span></div></td>
-                  <td className="px-6 py-4 text-sm text-[#404943]">{event.organizerName}</td>
-                  <td className="px-6 py-4"><span className="rounded bg-[#b4ef9d]/30 px-2 py-0.5 text-xs font-bold text-[#0e5138]">{event.type}</span></td>
-                  <td className="px-6 py-4 text-sm text-[#404943]">{event.dateLabel || formatCreatedAt(event.createdAt)}</td>
-                  <td className="px-6 py-4 text-sm capitalize text-[#404943]">{event.updateState || "scheduled"}</td>
-                  <td className="px-6 py-4"><span className={`rounded px-2 py-0.5 text-xs font-bold capitalize ${event.status === "approved" ? "bg-[#c4ecd2] text-[#0f5238]" : event.status === "pending" ? "bg-amber-100 text-amber-800" : "bg-red-100 text-red-700"}`}>{event.status}</span></td>
+                <tr key={event.id} className="transition-colors hover:bg-paper motion-reduce:transition-none">
+                  <td className="max-w-[260px] px-6 py-4"><div className="flex items-center gap-2">{event.isFeatured && <span title="Featured"><Icon name="push_pin" className="text-sm text-amber" /><span className="sr-only">Featured</span></span>}<span className="truncate font-bold text-ink">{event.title}</span></div></td>
+                  <td className="px-6 py-4 text-sm text-ink-soft">{event.organizerName}</td>
+                  <td className="px-6 py-4"><span className="rounded bg-mint/30 px-2 py-0.5 text-xs font-bold text-emerald-deep">{event.type}</span></td>
+                  <td className="px-6 py-4 text-sm text-ink-soft">{event.dateLabel || formatCreatedAt(event.createdAt)}</td>
+                  <td className="px-6 py-4 text-sm capitalize text-ink-soft">{event.updateState || "scheduled"}</td>
+                  <td className="px-6 py-4"><span className={`rounded px-2 py-0.5 text-xs font-bold capitalize ${event.status === "approved" ? "bg-mint text-emerald" : event.status === "pending" ? "bg-amber-100 text-amber-800" : "bg-red-100 text-red-700"}`}>{event.status}</span></td>
                   <td className="px-6 py-4"><div className="flex flex-wrap gap-2">
-                    <button type="button" onClick={() => void openEdit(event.id)} disabled={updating.has(event.id)} className="rounded-lg bg-[#e8f3ec] px-3 py-1.5 text-xs font-bold text-[#0f5238] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#77c99a] disabled:opacity-60">Edit</button>
-                    {event.status !== "approved" && <button type="button" onClick={() => void handleAction(event.id, "approved")} disabled={updating.has(event.id)} className="rounded-lg bg-[#0f5238] px-3 py-1.5 text-xs font-bold text-white focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#77c99a] disabled:opacity-60">Approve</button>}
-                    {event.status === "approved" && <button type="button" onClick={() => void handlePin(event.id, event.isFeatured)} disabled={updating.has(event.id)} className={`rounded-lg px-3 py-1.5 text-xs font-bold focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#77c99a] disabled:opacity-60 ${event.isFeatured ? "bg-[#fef3c7] text-[#92400e]" : "bg-[#e0f2fe] text-[#075985]"}`}>{event.isFeatured ? "Unpin" : "Feature"}</button>}
+                    <button type="button" onClick={() => void openEdit(event.id)} disabled={updating.has(event.id)} className="rounded-lg bg-mint-soft px-3 py-1.5 text-xs font-bold text-emerald focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-mint disabled:opacity-60">Edit</button>
+                    {event.status !== "approved" && <button type="button" onClick={() => void handleAction(event.id, "approved")} disabled={updating.has(event.id)} className="rounded-lg bg-emerald px-3 py-1.5 text-xs font-bold text-white focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-mint disabled:opacity-60">Approve</button>}
+                    {event.status === "approved" && <button type="button" onClick={() => void handlePin(event.id, event.isFeatured)} disabled={updating.has(event.id)} className={`rounded-lg px-3 py-1.5 text-xs font-bold focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-mint disabled:opacity-60 ${event.isFeatured ? "bg-amber-soft text-amber" : "bg-mint-soft text-emerald-deep"}`}>{event.isFeatured ? "Unpin" : "Feature"}</button>}
                     {event.status !== "rejected" && <button type="button" onClick={() => void handleAction(event.id, "rejected")} disabled={updating.has(event.id)} className="rounded-lg px-3 py-1.5 text-xs font-bold text-red-600 hover:bg-red-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-red-200 disabled:opacity-60">Reject</button>}
                   </div></td>
                 </tr>

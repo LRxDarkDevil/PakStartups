@@ -161,59 +161,59 @@ export default function ProposeEventPage() {
     }
   };
 
-  const fieldClass = "w-full rounded-lg border border-[#bfc9c1] px-4 py-3 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#77c99a] disabled:bg-[#f3f6f4]";
+  const fieldClass = "w-full rounded-lg border border-line-strong px-4 py-3 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-mint disabled:bg-sand";
 
   return (
     <div className="mx-auto max-w-4xl px-5 py-12 sm:px-8 sm:py-16">
-      <Link href="/events" className="mb-6 inline-flex min-h-11 items-center rounded-md text-sm font-bold text-[#0f5238] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#77c99a]">← Back to Events</Link>
-      <h1 className="text-4xl font-black text-[#002112]">Propose an Event</h1>
-      <p className="mb-8 mt-3 text-[#404943]">Share enough detail for attendees and reviewers to understand the schedule, access, cost, and registration path.</p>
+      <Link href="/events" className="mb-6 inline-flex min-h-11 items-center rounded-md text-sm font-bold text-emerald focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-mint">← Back to Events</Link>
+      <h1 className="text-4xl font-black text-ink">Propose an Event</h1>
+      <p className="mb-8 mt-3 text-ink-soft">Share enough detail for attendees and reviewers to understand the schedule, access, cost, and registration path.</p>
 
-      <form onSubmit={submit} aria-describedby={error ? "event-form-error" : undefined} className="space-y-6 rounded-2xl border border-[#dbeee2] bg-white p-6 sm:p-8">
+      <form onSubmit={submit} aria-describedby={error ? "event-form-error" : undefined} className="space-y-6 rounded-2xl border border-mint-soft bg-white p-6 sm:p-8">
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <label className="text-sm font-bold text-[#002112]">Event title<input required minLength={5} maxLength={200} value={form.title} onChange={(event) => setForm((current) => ({ ...current, title: event.target.value }))} className={`${fieldClass} mt-2`} /></label>
-          <label className="text-sm font-bold text-[#002112]">Event type<select value={form.type} onChange={(event) => setForm((current) => ({ ...current, type: event.target.value as EventType }))} className={`${fieldClass} mt-2`}>{EVENT_TYPES.map((type) => <option key={type} value={type}>{type}</option>)}</select></label>
+          <label className="text-sm font-bold text-ink">Event title<input required minLength={5} maxLength={200} value={form.title} onChange={(event) => setForm((current) => ({ ...current, title: event.target.value }))} className={`${fieldClass} mt-2`} /></label>
+          <label className="text-sm font-bold text-ink">Event type<select value={form.type} onChange={(event) => setForm((current) => ({ ...current, type: event.target.value as EventType }))} className={`${fieldClass} mt-2`}>{EVENT_TYPES.map((type) => <option key={type} value={type}>{type}</option>)}</select></label>
         </div>
 
-        <label className="block text-sm font-bold text-[#002112]">Event description<textarea required minLength={20} maxLength={3000} value={form.desc} onChange={(event) => setForm((current) => ({ ...current, desc: event.target.value }))} className={`${fieldClass} mt-2 min-h-40`} /></label>
+        <label className="block text-sm font-bold text-ink">Event description<textarea required minLength={20} maxLength={3000} value={form.desc} onChange={(event) => setForm((current) => ({ ...current, desc: event.target.value }))} className={`${fieldClass} mt-2 min-h-40`} /></label>
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <label className="text-sm font-bold text-[#002112]">Start date and time<input type="datetime-local" required value={form.startsAt} onChange={(event) => setForm((current) => ({ ...current, startsAt: event.target.value }))} className={`${fieldClass} mt-2`} /></label>
-          <label className="text-sm font-bold text-[#002112]">IANA timezone<input required value={form.timezone} onChange={(event) => setForm((current) => ({ ...current, timezone: event.target.value }))} className={`${fieldClass} mt-2`} placeholder="Asia/Karachi" /></label>
+          <label className="text-sm font-bold text-ink">Start date and time<input type="datetime-local" required value={form.startsAt} onChange={(event) => setForm((current) => ({ ...current, startsAt: event.target.value }))} className={`${fieldClass} mt-2`} /></label>
+          <label className="text-sm font-bold text-ink">IANA timezone<input required value={form.timezone} onChange={(event) => setForm((current) => ({ ...current, timezone: event.target.value }))} className={`${fieldClass} mt-2`} placeholder="Asia/Karachi" /></label>
         </div>
 
-        <label className="flex min-h-11 items-center gap-3 text-sm font-bold text-[#002112]"><input type="checkbox" checked={form.isOnline} onChange={(event) => setForm((current) => ({ ...current, isOnline: event.target.checked, regionId: event.target.checked ? "remote-online" : "", location: event.target.checked && !current.location ? "Online event" : current.location }))} />This is an online event</label>
+        <label className="flex min-h-11 items-center gap-3 text-sm font-bold text-ink"><input type="checkbox" checked={form.isOnline} onChange={(event) => setForm((current) => ({ ...current, isOnline: event.target.checked, regionId: event.target.checked ? "remote-online" : "", location: event.target.checked && !current.location ? "Online event" : current.location }))} />This is an online event</label>
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-          <label className="text-sm font-bold text-[#002112]">Region<select required={!form.isOnline} disabled={form.isOnline} value={form.isOnline ? "remote-online" : form.regionId} onChange={(event) => setForm((current) => ({ ...current, regionId: event.target.value as EventForm["regionId"] }))} className={`${fieldClass} mt-2`}><option value="">Select a region</option>{REGIONS.map((region) => <option key={region.id} value={region.id}>{region.label}</option>)}</select></label>
-          <label className="text-sm font-bold text-[#002112]">City (optional)<input value={form.city} onChange={(event) => setForm((current) => ({ ...current, city: event.target.value }))} className={`${fieldClass} mt-2`} placeholder="Lahore" /></label>
-          <label className="text-sm font-bold text-[#002112]">Venue or access destination<input required value={form.location} onChange={(event) => setForm((current) => ({ ...current, location: event.target.value }))} className={`${fieldClass} mt-2`} /></label>
+          <label className="text-sm font-bold text-ink">Region<select required={!form.isOnline} disabled={form.isOnline} value={form.isOnline ? "remote-online" : form.regionId} onChange={(event) => setForm((current) => ({ ...current, regionId: event.target.value as EventForm["regionId"] }))} className={`${fieldClass} mt-2`}><option value="">Select a region</option>{REGIONS.map((region) => <option key={region.id} value={region.id}>{region.label}</option>)}</select></label>
+          <label className="text-sm font-bold text-ink">City (optional)<input value={form.city} onChange={(event) => setForm((current) => ({ ...current, city: event.target.value }))} className={`${fieldClass} mt-2`} placeholder="Lahore" /></label>
+          <label className="text-sm font-bold text-ink">Venue or access destination<input required value={form.location} onChange={(event) => setForm((current) => ({ ...current, location: event.target.value }))} className={`${fieldClass} mt-2`} /></label>
         </div>
 
-        {form.isOnline && <label className="block text-sm font-bold text-[#002112]">Online access policy<textarea value={form.onlineAccessPolicy} onChange={(event) => setForm((current) => ({ ...current, onlineAccessPolicy: event.target.value }))} className={`${fieldClass} mt-2 min-h-24`} /></label>}
+        {form.isOnline && <label className="block text-sm font-bold text-ink">Online access policy<textarea value={form.onlineAccessPolicy} onChange={(event) => setForm((current) => ({ ...current, onlineAccessPolicy: event.target.value }))} className={`${fieldClass} mt-2 min-h-24`} /></label>}
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <label className="text-sm font-bold text-[#002112]">Agenda, one item per line<textarea value={form.agenda} onChange={(event) => setForm((current) => ({ ...current, agenda: event.target.value }))} className={`${fieldClass} mt-2 min-h-32`} /></label>
-          <label className="text-sm font-bold text-[#002112]">Speakers, one name per line<textarea value={form.speakers} onChange={(event) => setForm((current) => ({ ...current, speakers: event.target.value }))} className={`${fieldClass} mt-2 min-h-32`} /></label>
+          <label className="text-sm font-bold text-ink">Agenda, one item per line<textarea value={form.agenda} onChange={(event) => setForm((current) => ({ ...current, agenda: event.target.value }))} className={`${fieldClass} mt-2 min-h-32`} /></label>
+          <label className="text-sm font-bold text-ink">Speakers, one name per line<textarea value={form.speakers} onChange={(event) => setForm((current) => ({ ...current, speakers: event.target.value }))} className={`${fieldClass} mt-2 min-h-32`} /></label>
         </div>
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
-          <label className="text-sm font-bold text-[#002112]">Capacity<input type="number" min="1" step="1" value={form.capacity} onChange={(event) => setForm((current) => ({ ...current, capacity: event.target.value }))} className={`${fieldClass} mt-2`} /></label>
-          <label className="text-sm font-bold text-[#002112]">Price type<select value={form.priceType} onChange={(event) => setForm((current) => ({ ...current, priceType: event.target.value as EventPriceType, priceAmount: event.target.value === "free" ? "" : current.priceAmount }))} className={`${fieldClass} mt-2`}><option value="free">Free</option><option value="paid">Paid</option></select></label>
-          <label className="text-sm font-bold text-[#002112]">Price in PKR<input type="number" min="1" disabled={form.priceType === "free"} required={form.priceType === "paid"} value={form.priceAmount} onChange={(event) => setForm((current) => ({ ...current, priceAmount: event.target.value }))} className={`${fieldClass} mt-2`} /></label>
-          <label className="text-sm font-bold text-[#002112]">Registration deadline<input type="datetime-local" value={form.registrationDeadline} onChange={(event) => setForm((current) => ({ ...current, registrationDeadline: event.target.value }))} className={`${fieldClass} mt-2`} /></label>
+          <label className="text-sm font-bold text-ink">Capacity<input type="number" min="1" step="1" value={form.capacity} onChange={(event) => setForm((current) => ({ ...current, capacity: event.target.value }))} className={`${fieldClass} mt-2`} /></label>
+          <label className="text-sm font-bold text-ink">Price type<select value={form.priceType} onChange={(event) => setForm((current) => ({ ...current, priceType: event.target.value as EventPriceType, priceAmount: event.target.value === "free" ? "" : current.priceAmount }))} className={`${fieldClass} mt-2`}><option value="free">Free</option><option value="paid">Paid</option></select></label>
+          <label className="text-sm font-bold text-ink">Price in PKR<input type="number" min="1" disabled={form.priceType === "free"} required={form.priceType === "paid"} value={form.priceAmount} onChange={(event) => setForm((current) => ({ ...current, priceAmount: event.target.value }))} className={`${fieldClass} mt-2`} /></label>
+          <label className="text-sm font-bold text-ink">Registration deadline<input type="datetime-local" value={form.registrationDeadline} onChange={(event) => setForm((current) => ({ ...current, registrationDeadline: event.target.value }))} className={`${fieldClass} mt-2`} /></label>
         </div>
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <label className="text-sm font-bold text-[#002112]">Registration method<select value={form.bookingMode} onChange={(event) => setForm((current) => ({ ...current, bookingMode: event.target.value as EventBookingMode, bookingUrl: event.target.value === "internal-rsvp" ? "" : current.bookingUrl }))} className={`${fieldClass} mt-2`}><option value="internal-rsvp">RSVP on PakStartups</option><option value="external-booking">Book on organizer website</option></select></label>
-          <label className="text-sm font-bold text-[#002112]">External HTTPS booking URL<input type="url" disabled={form.bookingMode === "internal-rsvp"} required={form.bookingMode === "external-booking"} value={form.bookingUrl} onChange={(event) => setForm((current) => ({ ...current, bookingUrl: event.target.value }))} className={`${fieldClass} mt-2`} placeholder="https://" /></label>
+          <label className="text-sm font-bold text-ink">Registration method<select value={form.bookingMode} onChange={(event) => setForm((current) => ({ ...current, bookingMode: event.target.value as EventBookingMode, bookingUrl: event.target.value === "internal-rsvp" ? "" : current.bookingUrl }))} className={`${fieldClass} mt-2`}><option value="internal-rsvp">RSVP on PakStartups</option><option value="external-booking">Book on organizer website</option></select></label>
+          <label className="text-sm font-bold text-ink">External HTTPS booking URL<input type="url" disabled={form.bookingMode === "internal-rsvp"} required={form.bookingMode === "external-booking"} value={form.bookingUrl} onChange={(event) => setForm((current) => ({ ...current, bookingUrl: event.target.value }))} className={`${fieldClass} mt-2`} placeholder="https://" /></label>
         </div>
 
-        <label className="block text-sm font-bold text-[#002112]">Accessibility details<textarea value={form.accessibilityDetails} onChange={(event) => setForm((current) => ({ ...current, accessibilityDetails: event.target.value }))} className={`${fieldClass} mt-2 min-h-24`} placeholder="Wheelchair access, captioning, language, dietary or accommodation notes" /></label>
+        <label className="block text-sm font-bold text-ink">Accessibility details<textarea value={form.accessibilityDetails} onChange={(event) => setForm((current) => ({ ...current, accessibilityDetails: event.target.value }))} className={`${fieldClass} mt-2 min-h-24`} placeholder="Wheelchair access, captioning, language, dietary or accommodation notes" /></label>
 
         {error && <p id="event-form-error" role="alert" className="text-sm font-bold text-red-700">{error}</p>}
 
-        <button type="submit" disabled={submitting} className="min-h-12 rounded-lg bg-[#0f5238] px-6 py-3 font-bold text-white transition hover:bg-[#0b422d] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#77c99a] disabled:opacity-60 motion-reduce:transition-none">{submitting ? "Submitting…" : "Submit Event"}</button>
+        <button type="submit" disabled={submitting} className="min-h-12 rounded-lg bg-emerald px-6 py-3 font-bold text-white transition hover:bg-emerald-deep focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-mint disabled:opacity-60 motion-reduce:transition-none">{submitting ? "Submitting…" : "Submit Event"}</button>
       </form>
     </div>
   );

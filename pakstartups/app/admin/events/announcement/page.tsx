@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/Icon";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { Timestamp } from "firebase/firestore";
@@ -143,19 +144,19 @@ export default function EventAnnouncementAdminPage() {
   };
 
   const fieldClass =
-    "mt-2 w-full rounded-lg border border-[#bfc9c1] bg-white px-4 py-3 text-[#002112] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#77c99a]";
+    "mt-2 w-full rounded-lg border border-line-strong bg-white px-4 py-3 text-ink focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-mint";
 
   return (
     <div className="space-y-8 p-5 sm:p-8">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <p className="text-sm font-extrabold uppercase tracking-[0.14em] text-[#0f5238]">
+          <p className="text-sm font-extrabold uppercase tracking-[0.14em] text-emerald">
             Global header
           </p>
-          <h1 className="mt-1 text-3xl font-black tracking-tight text-[#002112]">
+          <h1 className="mt-1 text-3xl font-black tracking-tight text-ink">
             Event announcement
           </h1>
-          <p className="mt-2 max-w-3xl font-medium text-[#404943]">
+          <p className="mt-2 max-w-3xl font-medium text-ink-soft">
             Approved upcoming events are ranked by featured status, then
             priority, then start date. Optional windows control when an event is
             eligible; cancelled, expired, and past events are hidden
@@ -164,7 +165,7 @@ export default function EventAnnouncementAdminPage() {
         </div>
         <Link
           href="/admin/events"
-          className="min-h-11 rounded-lg border border-[#0f5238]/25 px-4 py-3 font-bold text-[#0f5238] transition hover:bg-[#e8f3ec] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#77c99a] motion-reduce:transition-none"
+          className="min-h-11 rounded-lg border border-emerald/25 px-4 py-3 font-bold text-emerald transition hover:bg-mint-soft focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-mint motion-reduce:transition-none"
         >
           Back to events
         </Link>
@@ -174,7 +175,7 @@ export default function EventAnnouncementAdminPage() {
         <p
           role="status"
           aria-live="polite"
-          className="rounded-xl border border-[#dbeee2] bg-[#f9fcfa] p-4 font-semibold text-[#0f5238]"
+          className="rounded-xl border border-mint-soft bg-paper p-4 font-semibold text-emerald"
         >
           {message}
         </p>
@@ -182,24 +183,19 @@ export default function EventAnnouncementAdminPage() {
 
       {loading ? (
         <div
-          className="rounded-2xl border border-[#dbeee2] bg-white p-12 text-center"
+          className="rounded-2xl border border-mint-soft bg-white p-12 text-center"
           aria-busy="true"
         >
-          <span className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-[#0f5238]/20 border-t-[#0f5238] motion-reduce:animate-none" />
+          <span className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-emerald/20 border-t-emerald motion-reduce:animate-none" />
           <span className="sr-only">Loading upcoming events</span>
         </div>
       ) : events.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-[#b7cbbd] bg-[#f9fcfa] p-12 text-center">
-          <span
-            aria-hidden="true"
-            className="material-symbols-outlined text-5xl text-[#70917d]"
-          >
-            event_busy
-          </span>
-          <h2 className="mt-3 text-xl font-black text-[#002112]">
+        <div className="rounded-2xl border border-dashed border-line-strong bg-paper p-12 text-center">
+          <Icon name="event" className="text-5xl text-muted" />
+          <h2 className="mt-3 text-xl font-black text-ink">
             No approved upcoming events
           </h2>
-          <p className="mt-2 text-[#404943]">
+          <p className="mt-2 text-ink-soft">
             Approve an upcoming event before configuring the global
             announcement.
           </p>
@@ -214,30 +210,30 @@ export default function EventAnnouncementAdminPage() {
               <section
                 key={event.id}
                 aria-labelledby={`announcement-${event.id}`}
-                className="rounded-2xl border border-[#dbeee2] bg-white p-5 shadow-sm sm:p-6"
+                className="rounded-2xl border border-mint-soft bg-white p-5 shadow-sm sm:p-6"
               >
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div>
                     <h2
                       id={`announcement-${event.id}`}
-                      className="text-xl font-black text-[#002112]"
+                      className="text-xl font-black text-ink"
                     >
                       {event.title}
                     </h2>
-                    <p className="mt-1 text-sm font-medium text-[#404943]">
+                    <p className="mt-1 text-sm font-medium text-ink-soft">
                       {event.dateLabel} · {eventLocation(event)} · {timezone}
                     </p>
                   </div>
                   <Link
                     href={`/events/${encodeURIComponent(event.id)}`}
-                    className="rounded-lg px-3 py-2 text-sm font-bold text-[#0f5238] underline underline-offset-4 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#77c99a]"
+                    className="rounded-lg px-3 py-2 text-sm font-bold text-emerald underline underline-offset-4 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-mint"
                   >
                     View public page
                   </Link>
                 </div>
 
                 <div className="mt-5 grid gap-4 md:grid-cols-3">
-                  <label className="text-sm font-bold text-[#002112]">
+                  <label className="text-sm font-bold text-ink">
                     Announcement starts
                     <input
                       type="datetime-local"
@@ -249,11 +245,11 @@ export default function EventAnnouncementAdminPage() {
                       }
                       className={fieldClass}
                     />
-                    <span className="mt-1 block text-xs font-medium text-[#65746a]">
+                    <span className="mt-1 block text-xs font-medium text-muted">
                       Optional · {timezone}
                     </span>
                   </label>
-                  <label className="text-sm font-bold text-[#002112]">
+                  <label className="text-sm font-bold text-ink">
                     Announcement ends
                     <input
                       type="datetime-local"
@@ -265,11 +261,11 @@ export default function EventAnnouncementAdminPage() {
                       }
                       className={fieldClass}
                     />
-                    <span className="mt-1 block text-xs font-medium text-[#65746a]">
+                    <span className="mt-1 block text-xs font-medium text-muted">
                       Optional · event start remains the final expiry
                     </span>
                   </label>
-                  <label className="text-sm font-bold text-[#002112]">
+                  <label className="text-sm font-bold text-ink">
                     Priority
                     <input
                       type="number"
@@ -284,14 +280,14 @@ export default function EventAnnouncementAdminPage() {
                       }
                       className={fieldClass}
                     />
-                    <span className="mt-1 block text-xs font-medium text-[#65746a]">
+                    <span className="mt-1 block text-xs font-medium text-muted">
                       0–100; featured status ranks first
                     </span>
                   </label>
                 </div>
 
                 <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
-                  <label className="flex min-h-11 items-center gap-3 font-bold text-[#002112]">
+                  <label className="flex min-h-11 items-center gap-3 font-bold text-ink">
                     <input
                       type="checkbox"
                       checked={form.isFeatured}
@@ -300,7 +296,7 @@ export default function EventAnnouncementAdminPage() {
                           isFeatured: changeEvent.target.checked,
                         })
                       }
-                      className="h-5 w-5 accent-[#0f5238]"
+                      className="h-5 w-5 accent-emerald"
                     />
                     Feature this event
                   </label>
@@ -308,7 +304,7 @@ export default function EventAnnouncementAdminPage() {
                     type="button"
                     onClick={() => void save(event)}
                     disabled={savingId === event.id}
-                    className="min-h-11 rounded-lg bg-[#0f5238] px-5 py-3 font-bold text-white transition hover:bg-[#0b422d] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#77c99a] disabled:cursor-wait disabled:opacity-60 motion-reduce:transition-none"
+                    className="min-h-11 rounded-lg bg-emerald px-5 py-3 font-bold text-white transition hover:bg-emerald-deep focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-mint disabled:cursor-wait disabled:opacity-60 motion-reduce:transition-none"
                   >
                     {savingId === event.id
                       ? "Saving…"

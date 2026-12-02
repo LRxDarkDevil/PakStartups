@@ -37,7 +37,8 @@ export function toPublicProfile(profile: UserProfile): PublicProfile {
 /** Write (or remove, if the user chose a private profile) the public projection. */
 export async function syncPublicProfile(profile: UserProfile): Promise<void> {
   const ref = doc(db, "publicProfiles", profile.uid);
-  if (profile.privacyPrefs?.profileVisibility === "Private") {
+  const vis = profile.privacyPrefs?.profileVisibility;
+  if (vis && vis !== "Public") {
     await deleteDoc(ref).catch(() => undefined);
     return;
   }

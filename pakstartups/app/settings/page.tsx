@@ -1,318 +1,174 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
-import { doc, setDoc, serverTimestamp } from "firebase/firestore";
+import { useRef, useState } from "react";
+import Link from "next/link";
+import { doc, serverTimestamp, setDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase/config";
-import { useAuth } from "@/lib/context/AuthContext";
+import { useAuth, type UserProfile } from "@/lib/context/AuthContext";
 import { uploadToCloudinary } from "@/lib/cloudinary";
-import {
-  REGIONS,
-  createCanonicalLocation,
-  inferRegionIdFromCity,
-  isRegionId,
-  type RegionId,
-} from "@/lib/location";
+import { REGIONS, createCanonicalLocation, inferRegionIdFromCity, isRegionId, type RegionId } from "@/lib/location";
+import { Button } from "@/components/ui/Button";
+import { Field, Input, Select, Textarea } from "@/components/ui/Field";
+import { ErrorState } from "@/components/ui/States";
 
-const ROLES = ["Founder", "Freelancer", "Student", "Investor", "Mentor", "Tech Lead"];
+type Form = { fullName: string; bio: string; regionId: RegionId | ""; city: string; photoURL: string };
 
-type SettingsForm = {
-  fullName: string;
-  bio: string;
-  regionId: RegionId | "";
-  city: string;
-  role: string;
-  photoURL: string;
-};
+function fromProfile(p: UserProfile | null): Form {
+  const loc = p as (UserProfile & { regionId?: unknown }) | null;
+  return {
+    fullName: p?.fullName || "",
+    bio: p?.bio || "",
+    regionId: loc && isRegionId(loc.regionId) ? loc.regionId : inferRegionIdFromCity(p?.city),
+    city: p?.city || "",
+    photoURL: p?.photoURL || "",
+  };
+}
 
-type LocationAwareProfile = {
-  regionId?: unknown;
-  city?: string;
-};
-
-export default function SettingsPage() {
-  const { user, profile } = useAuth();
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  const [form, setForm] = useState<SettingsForm>({
-    fullName: "",
-    bio: "",
-    regionId: "",
-    city: "",
-    role: "",
-    photoURL: "",
-  });
+function ProfileForm({ profile, uid }: { profile: UserProfile | null; uid: string }) {
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [form, setForm] = useState<Form>(() => fromProfile(profile));
+  const [errors, setErrors] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
-  const [saveError, setSaveError] = useState("");
-  const [uploadingAvatar, setUploadingAvatar] = useState(false);
-  const [uploadError, setUploadError] = useState("");
-  const [uploadSuccess, setUploadSuccess] = useState("");
+  const [fatal, setFatal] = useState("");
+  const [uploading, setUploading] = useState(false);
+  const [brokenImg, setBrokenImg] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (!profile) return;
+  const set = <K extends keyof Form>(k: K, v: Form[K]) => {
+    setSaved(false);
+    setForm((f) => ({ ...f, [k]: v }));
+  };
 
-    const locationProfile = profile as typeof profile & LocationAwareProfile;
-    const regionId = isRegionId(locationProfile.regionId)
-      ? locationProfile.regionId
-      : inferRegionIdFromCity(locationProfile.city);
-
-    setForm({
-      fullName: profile.fullName || "",
-      bio: profile.bio || "",
-      regionId,
-      city: profile.city || "",
-      role: profile.role || "founder",
-      photoURL: profile.photoURL || "",
-    });
-  }, [profile]);
-
-  const set = <K extends keyof SettingsForm>(field: K, value: SettingsForm[K]) =>
-    setForm((previous) => ({ ...previous, [field]: value }));
-
-  const handleAvatarFileSelect = async (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
+  const onFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
     if (!file) return;
-
-    setUploadingAvatar(true);
-    setUploadError("");
-    setUploadSuccess("");
-
+    setUploading(true);
+    setErrors((x) => ({ ...x, photo: "" }));
     try {
       const res = await uploadToCloudinary(file, { purpose: "avatar" });
       set("photoURL", res.secureUrl);
-      setUploadSuccess("Picture uploaded to Cloudinary! Click 'Save Changes' below to update your profile.");
-      setTimeout(() => setUploadSuccess(""), 4000);
-    } catch (err: unknown) {
-      setUploadError(err instanceof Error ? err.message : "Failed to upload image to Cloudinary.");
+    } catch (err) {
+      setErrors((x) => ({ ...x, photo: err instanceof Error ? err.message : "That image didn't upload." }));
     } finally {
-      setUploadingAvatar(false);
-      if (event.target) event.target.value = "";
+      setUploading(false);
     }
   };
 
-  const handleSave = async () => {
-    if (!user) return;
-    if (!isRegionId(form.regionId)) {
-      setSaveError("Select a valid region before saving.");
-      return;
-    }
+  const save = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const errs: Record<string, string> = {};
+    if (!form.fullName.trim()) errs.fullName = "Add the name you'd like people to see.";
+    if (!isRegionId(form.regionId)) errs.regionId = "Choose your province or region.";
+    setErrors(errs);
+    if (Object.keys(errs).length || !isRegionId(form.regionId)) return;
 
     setSaving(true);
-    setSaveError("");
+    setFatal("");
     try {
-      const location = createCanonicalLocation({
-        regionId: form.regionId,
-        city: form.city,
-      });
-
-      await setDoc(doc(db, "users", user.uid), {
-        fullName: form.fullName.trim(),
-        bio: form.bio.trim(),
-        ...location,
-        city: location.city ?? "",
-        role: form.role.toLowerCase(),
-        photoURL: form.photoURL.trim() || null,
-        updatedAt: serverTimestamp(),
-      }, { merge: true });
+      const location = createCanonicalLocation({ regionId: form.regionId, city: form.city });
+      await setDoc(
+        doc(db, "users", uid),
+        {
+          fullName: form.fullName.trim().slice(0, 100),
+          bio: form.bio.trim().slice(0, 1000),
+          ...location,
+          city: location.city ?? "",
+          photoURL: form.photoURL.trim() || null,
+          updatedAt: serverTimestamp(),
+        },
+        { merge: true }
+      );
       setSaved(true);
-      setTimeout(() => setSaved(false), 3000);
-    } catch (error: unknown) {
-      setSaveError(error instanceof Error ? error.message : "Failed to save.");
+    } catch {
+      setFatal("Your changes didn't save. Try again.");
     } finally {
       setSaving(false);
     }
   };
 
-  if (!user) {
-    return (
-      <div className="bg-white rounded-2xl p-12 text-center shadow-[0_4px_24px_rgba(15,82,56,0.06)]">
-        <span className="material-symbols-outlined text-4xl text-[#bfc9c1] mb-3">lock</span>
-        <p className="text-[#404943] font-medium">Sign in to manage your settings.</p>
-      </div>
-    );
-  }
-
-  const [avatarImgError, setAvatarImgError] = useState(false);
-  const currentAvatarUrl = form.photoURL || profile?.photoURL || user?.photoURL;
-
-  useEffect(() => {
-    setAvatarImgError(false);
-  }, [currentAvatarUrl]);
+  const avatar = form.photoURL && brokenImg !== form.photoURL ? form.photoURL : null;
 
   return (
-    <div className="bg-white rounded-2xl p-8 shadow-[0_4px_24px_rgba(15,82,56,0.06)]">
-      <h2 className="text-2xl font-bold text-[#002112] mb-2">Public Profile</h2>
-      <p className="text-[#707973] text-sm mb-8">This information is displayed publicly on your profile.</p>
+    <form onSubmit={save} noValidate className="rounded-[var(--radius-card)] border border-line bg-surface p-5 sm:p-7">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="font-display text-xl font-semibold text-ink">Your profile</h2>
+        <Link href={`/profile/${uid}`} className="text-sm font-semibold text-emerald hover:underline">
+          View public profile
+        </Link>
+      </div>
+      <p className="mt-1 text-sm text-ink-soft">Shown on your profile page unless you make it private.</p>
 
-      {/* Hidden File Input */}
-      <input
-        type="file"
-        ref={fileInputRef}
-        onChange={handleAvatarFileSelect}
-        accept="image/jpeg,image/png,image/webp,image/gif"
-        className="hidden"
-      />
-
-      <div className="flex flex-wrap items-center gap-6 mb-8 p-4 bg-[#f8faf9] border border-[#e8f0eb] rounded-2xl">
-        <div
-          onClick={() => !uploadingAvatar && fileInputRef.current?.click()}
-          className="relative w-24 h-24 rounded-full bg-[#b4ef9d] flex items-center justify-center overflow-hidden cursor-pointer group shadow-sm border-2 border-white ring-2 ring-[#0f5238]/20 hover:ring-[#0f5238] transition-all"
-          title="Click to change picture"
-        >
-          {currentAvatarUrl && !avatarImgError
-            // eslint-disable-next-line @next/next/no-img-element
-            ? <img src={currentAvatarUrl} alt="Avatar" referrerPolicy="no-referrer" onError={() => setAvatarImgError(true)} className="w-full h-full object-cover" />
-            : <span className="material-symbols-outlined text-[#0f5238] text-5xl">person</span>
-          }
-          <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-            <span className="material-symbols-outlined text-white text-2xl">photo_camera</span>
-          </div>
-          {uploadingAvatar && (
-            <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
-              <span className="inline-block w-6 h-6 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-            </div>
+      <div className="mt-6 flex flex-wrap items-center gap-4">
+        {avatar ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={avatar} alt="" referrerPolicy="no-referrer" onError={() => setBrokenImg(avatar)} className="h-20 w-20 rounded-full object-cover" />
+        ) : (
+          <span aria-hidden="true" className="flex h-20 w-20 items-center justify-center rounded-full bg-mint font-display text-2xl font-bold text-emerald-deep">
+            {form.fullName[0]?.toUpperCase() || "?"}
+          </span>
+        )}
+        <div className="flex flex-wrap gap-2">
+          <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={onFile} className="sr-only" tabIndex={-1} aria-hidden="true" />
+          <Button variant="secondary" size="sm" loading={uploading} onClick={() => fileRef.current?.click()}>
+            Upload photo
+          </Button>
+          {form.photoURL && (
+            <Button variant="quiet" size="sm" onClick={() => set("photoURL", "")}>
+              Remove
+            </Button>
           )}
         </div>
+        <p className="w-full text-xs text-muted">JPEG, PNG, WebP or GIF, up to 5 MB.</p>
+        {errors.photo && <p className="w-full text-sm text-danger">{errors.photo}</p>}
+      </div>
 
-        <div className="space-y-2">
-          <div className="flex flex-wrap items-center gap-3">
-            <button
-              type="button"
-              onClick={() => fileInputRef.current?.click()}
-              disabled={uploadingAvatar}
-              className="flex items-center gap-2 bg-[#0f5238] text-white px-4 py-2 rounded-lg font-semibold text-sm hover:bg-[#2d6a4f] transition-all shadow-sm disabled:opacity-60"
-            >
-              {uploadingAvatar ? (
-                <>
-                  <span className="inline-block w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                  Uploading to Cloudinary…
-                </>
-              ) : (
-                <>
-                  <span className="material-symbols-outlined text-base">cloud_upload</span>
-                  Upload Picture
-                </>
-              )}
-            </button>
-            {form.photoURL && (
-              <button
-                type="button"
-                onClick={() => {
-                  set("photoURL", "");
-                  setUploadSuccess("");
-                  setUploadError("");
-                }}
-                className="flex items-center gap-1 text-xs text-red-600 hover:text-red-800 font-medium px-2 py-1 rounded hover:bg-red-50 transition-all"
-              >
-                <span className="material-symbols-outlined text-sm">delete</span>
-                Remove Photo
-              </button>
+      <div className="mt-6 space-y-5">
+        <Field label="Name" error={errors.fullName}>
+          {(p) => <Input {...p} autoComplete="name" maxLength={100} value={form.fullName} onChange={(e) => set("fullName", e.target.value)} />}
+        </Field>
+        <Field label="About you" optional hint="A line or two: what you're building or what you're good at.">
+          {(p) => <Textarea {...p} rows={3} maxLength={1000} value={form.bio} onChange={(e) => set("bio", e.target.value)} />}
+        </Field>
+        <div className="grid gap-5 sm:grid-cols-2">
+          <Field label="Province or region" error={errors.regionId}>
+            {(p) => (
+              <Select {...p} value={form.regionId} onChange={(e) => set("regionId", e.target.value as RegionId | "")}>
+                <option value="">Choose one</option>
+                {REGIONS.map((r) => (
+                  <option key={r.id} value={r.id}>
+                    {r.label}
+                  </option>
+                ))}
+              </Select>
             )}
-          </div>
-          <p className="text-xs text-[#707973]">Supported formats: JPEG, PNG, WebP, GIF (Max 5MB). Automatically uploaded to Cloudinary.</p>
+          </Field>
+          <Field label="City" optional>
+            {(p) => <Input {...p} maxLength={120} value={form.city} onChange={(e) => set("city", e.target.value)} />}
+          </Field>
         </div>
       </div>
 
-      {uploadSuccess && (
-        <div role="alert" className="mb-6 flex items-center gap-2 bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-3 rounded-lg text-sm font-medium">
-          <span className="material-symbols-outlined text-emerald-600 text-base">check_circle</span> {uploadSuccess}
+      {fatal && (
+        <div className="mt-5">
+          <ErrorState message={fatal} />
         </div>
       )}
-
-      {uploadError && (
-        <div role="alert" className="mb-6 flex items-center gap-2 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm font-medium">
-          <span className="material-symbols-outlined text-red-600 text-base">error</span> {uploadError}
-        </div>
-      )}
-
-      {saveError && (
-        <div role="alert" className="mb-4 flex items-center gap-2 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">
-          <span className="material-symbols-outlined text-sm">error</span> {saveError}
-        </div>
-      )}
-
-      <div className="space-y-6">
-        <div>
-          <label htmlFor="full-name" className="block text-sm font-medium text-[#404943] mb-2">Full Name</label>
-          <input
-            id="full-name"
-            value={form.fullName}
-            onChange={(event) => set("fullName", event.target.value)}
-            className="w-full px-4 py-3 border border-[#e0e0e0] rounded-lg text-[#002112] focus:ring-2 focus:ring-[#0f5238]/40 focus:border-[#0f5238] outline-none transition-all"
-          />
-        </div>
-        <div>
-          <label htmlFor="profile-bio" className="block text-sm font-medium text-[#404943] mb-2">Bio</label>
-          <textarea
-            id="profile-bio"
-            value={form.bio}
-            onChange={(event) => set("bio", event.target.value)}
-            rows={3}
-            className="w-full px-4 py-3 border border-[#e0e0e0] rounded-lg text-[#002112] focus:ring-2 focus:ring-[#0f5238]/40 focus:border-[#0f5238] outline-none resize-none transition-all"
-          />
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>
-            <label htmlFor="profile-region" className="block text-sm font-medium text-[#404943] mb-2">Region</label>
-            <select
-              id="profile-region"
-              value={form.regionId}
-              onChange={(event) => set("regionId", event.target.value as RegionId | "")}
-              required
-              className="w-full px-4 py-3 border border-[#e0e0e0] rounded-lg text-[#002112] focus:ring-2 focus:ring-[#0f5238]/40 focus:border-[#0f5238] outline-none"
-            >
-              <option value="">Select region...</option>
-              {REGIONS.map((region) => (
-                <option key={region.id} value={region.id}>{region.label}</option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label htmlFor="profile-city" className="block text-sm font-medium text-[#404943] mb-2">City <span className="font-normal text-[#707973]">(optional)</span></label>
-            <input
-              id="profile-city"
-              value={form.city}
-              onChange={(event) => set("city", event.target.value)}
-              placeholder="e.g. Lahore"
-              className="w-full px-4 py-3 border border-[#e0e0e0] rounded-lg text-[#002112] focus:ring-2 focus:ring-[#0f5238]/40 focus:border-[#0f5238] outline-none"
-            />
-          </div>
-        </div>
-        <div>
-          <label htmlFor="primary-role" className="block text-sm font-medium text-[#404943] mb-2">Primary Role</label>
-          <select
-            id="primary-role"
-            value={form.role}
-            onChange={(event) => set("role", event.target.value)}
-            className="w-full px-4 py-3 border border-[#e0e0e0] rounded-lg text-[#002112] focus:ring-2 focus:ring-[#0f5238]/40 focus:border-[#0f5238] outline-none"
-          >
-            {ROLES.map((role) => <option key={role} value={role.toLowerCase()}>{role}</option>)}
-          </select>
-        </div>
-        <button
-          onClick={handleSave}
-          disabled={saving}
-          className="flex items-center gap-2 bg-[#0f5238] text-white px-8 py-3 rounded-lg font-bold hover:bg-[#2d6a4f] transition-all disabled:opacity-60"
-        >
-          {saving
-            ? <><span className="inline-block w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" /> Saving…</>
-            : saved
-              ? <><span className="material-symbols-outlined text-sm">check</span> Saved!</>
-              : "Save Changes"
-          }
-        </button>
+      <div className="mt-6 flex items-center gap-4 border-t border-line pt-5">
+        <Button type="submit" loading={saving} disabled={uploading}>
+          Save
+        </Button>
+        <p className="text-sm text-muted" aria-live="polite">
+          {saved ? "Saved." : ""}
+        </p>
       </div>
-
-      <div className="mt-10 pt-10 border-t border-[#e0e0e0]">
-        <h3 className="text-lg font-bold text-[#002112] mb-6">Account Info</h3>
-        <div>
-          <label htmlFor="account-email" className="block text-sm font-medium text-[#404943] mb-2">Email Address</label>
-          <div className="relative">
-            <input id="account-email" value={user.email ?? ""} readOnly className="w-full px-4 py-3 border border-[#e0e0e0] rounded-lg text-[#707973] bg-[#f9f9f9] pr-10 outline-none" />
-            <span className="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-[#0f5238] text-sm">verified</span>
-          </div>
-          <p className="text-xs text-[#707973] mt-2">Email is verified and tied to your Firebase account.</p>
-        </div>
-      </div>
-    </div>
+    </form>
   );
+}
+
+export default function SettingsPage() {
+  const { user, profile } = useAuth();
+  if (!user) return null;
+  // Remount once the profile arrives so the form starts from saved values.
+  return <ProfileForm key={profile ? "loaded" : "empty"} profile={profile} uid={user.uid} />;
 }

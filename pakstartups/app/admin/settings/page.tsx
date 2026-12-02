@@ -61,15 +61,15 @@ export default function AdminSiteConfigPage() {
     <div className="p-8 space-y-8 max-w-6xl">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 className="text-3xl font-extrabold text-[#002112] tracking-tight">Site Config</h2>
-          <p className="text-[#404943] font-medium mt-1">
+          <h2 className="text-3xl font-extrabold text-ink tracking-tight">Site Config</h2>
+          <p className="text-ink-soft font-medium mt-1">
             Edit directory regions, categories, and pinned Homepage Quick Search tags without touching app code.
           </p>
         </div>
         <button
           type="button"
           onClick={handleResetDefaults}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#707973] hover:text-[#002112] bg-white border border-[#e0e0e0] hover:bg-slate-50 rounded-lg transition-colors cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-muted hover:text-ink bg-white border border-line hover:bg-slate-50 rounded-lg transition-colors cursor-pointer"
         >
           <RotateCcw className="w-3.5 h-3.5" />
           <span>Reset Defaults</span>
@@ -77,24 +77,24 @@ export default function AdminSiteConfigPage() {
       </div>
 
       {loading ? (
-        <div className="py-12 flex items-center justify-center text-[#707973] font-medium">
+        <div className="py-12 flex items-center justify-center text-muted font-medium">
           Loading configuration…
         </div>
       ) : (
         <div className="space-y-6">
           {/* Main Config Cards */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="bg-white rounded-xl border border-[#bfc9c1]/20 p-6 flex flex-col justify-between space-y-4 shadow-xs">
+            <div className="bg-white rounded-xl border border-line-strong/20 p-6 flex flex-col justify-between space-y-4 shadow-xs">
               <div>
                 <div className="flex items-center justify-between mb-2">
-                  <h3 className="font-bold text-[#002112] text-lg flex items-center gap-2">
+                  <h3 className="font-bold text-ink text-lg flex items-center gap-2">
                     <span>Regions</span>
                   </h3>
-                  <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#0f5238]/10 text-[#0f5238]">
+                  <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald/10 text-emerald">
                     {regions.length} {regions.length === 1 ? "region" : "regions"}
                   </span>
                 </div>
-                <p className="text-sm text-[#707973] mb-4">
+                <p className="text-sm text-muted mb-4">
                   Use the approved province and region labels shared across discovery features. Click <Pin className="w-3.5 h-3.5 inline text-amber-600" /> to pin to Homepage Quick Search.
                 </p>
                 <TagInput
@@ -106,22 +106,22 @@ export default function AdminSiteConfigPage() {
                   ariaLabel="Directory regions"
                 />
               </div>
-              <p className="text-xs text-[#808983]">
+              <p className="text-xs text-muted">
                 Press <kbd className="px-1.5 py-0.5 bg-slate-100 border border-slate-300 rounded text-[10px]">Enter</kbd> or <kbd className="px-1.5 py-0.5 bg-slate-100 border border-slate-300 rounded text-[10px]">,</kbd> to add tag.
               </p>
             </div>
 
-            <div className="bg-white rounded-xl border border-[#bfc9c1]/20 p-6 flex flex-col justify-between space-y-4 shadow-xs">
+            <div className="bg-white rounded-xl border border-line-strong/20 p-6 flex flex-col justify-between space-y-4 shadow-xs">
               <div>
                 <div className="flex items-center justify-between mb-2">
-                  <h3 className="font-bold text-[#002112] text-lg flex items-center gap-2">
+                  <h3 className="font-bold text-ink text-lg flex items-center gap-2">
                     <span>Categories</span>
                   </h3>
-                  <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#0f5238]/10 text-[#0f5238]">
+                  <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald/10 text-emerald">
                     {categories.length} {categories.length === 1 ? "category" : "categories"}
                   </span>
                 </div>
-                <p className="text-sm text-[#707973] mb-4">
+                <p className="text-sm text-muted mb-4">
                   Directory category pills shown on search, filter, and startup forms. Click <Pin className="w-3.5 h-3.5 inline text-amber-600" /> to pin to Homepage Quick Search.
                 </p>
                 <TagInput
@@ -133,7 +133,7 @@ export default function AdminSiteConfigPage() {
                   ariaLabel="Directory categories"
                 />
               </div>
-              <p className="text-xs text-[#808983]">
+              <p className="text-xs text-muted">
                 Press <kbd className="px-1.5 py-0.5 bg-slate-100 border border-slate-300 rounded text-[10px]">Enter</kbd> or <kbd className="px-1.5 py-0.5 bg-slate-100 border border-slate-300 rounded text-[10px]">,</kbd> to add tag.
               </p>
             </div>
@@ -143,15 +143,15 @@ export default function AdminSiteConfigPage() {
           <div className="bg-gradient-to-r from-amber-50/60 via-white to-emerald-50/40 rounded-xl border border-amber-300/60 p-6 space-y-4 shadow-xs">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h3 className="font-extrabold text-[#002112] text-lg flex items-center gap-2">
+                <h3 className="font-extrabold text-ink text-lg flex items-center gap-2">
                   <Pin className="w-4 h-4 text-amber-600 fill-amber-500 rotate-45" />
                   <span>Homepage Quick Search Pinned Chips</span>
                   <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-amber-200/60 text-amber-900 uppercase">
                     Live on Homepage
                   </span>
                 </h3>
-                <p className="text-sm text-[#505953] mt-1">
-                  These tags appear under <strong className="text-[#002112]">QUICK SEARCH:</strong> on the Homepage Hero search box. Click 📌 on any tag above or add custom search terms below.
+                <p className="text-sm text-muted mt-1">
+                  These tags appear under <strong className="text-ink">QUICK SEARCH:</strong> on the Homepage Hero search box. Click 📌 on any tag above or add custom search terms below.
                 </p>
               </div>
               <span className="text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300">
@@ -170,8 +170,8 @@ export default function AdminSiteConfigPage() {
 
             {/* Live Preview Bar */}
             <div className="p-3 bg-white/80 rounded-lg border border-emerald-900/10 flex flex-wrap items-center gap-2">
-              <Sparkles className="w-4 h-4 text-[#0f5238] shrink-0" />
-              <span className="text-xs font-bold text-[#606d64] uppercase tracking-wider">
+              <Sparkles className="w-4 h-4 text-emerald shrink-0" />
+              <span className="text-xs font-bold text-muted uppercase tracking-wider">
                 Homepage Quick Search Preview:
               </span>
               <div className="flex flex-wrap gap-1.5 items-center">
@@ -181,7 +181,7 @@ export default function AdminSiteConfigPage() {
                   pinnedQuickSearch.map((tag) => (
                     <span
                       key={tag}
-                      className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#0f5238]/10 text-[#0f5238] border border-[#0f5238]/20"
+                      className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald/10 text-emerald border border-emerald/20"
                     >
                       {tag}
                     </span>
@@ -197,7 +197,7 @@ export default function AdminSiteConfigPage() {
         <button
           onClick={() => void handleSave()}
           disabled={saving || loading}
-          className="inline-flex items-center gap-2 px-6 py-3 bg-[#0f5238] text-white rounded-lg font-bold hover:bg-[#2d6a4f] transition-all disabled:opacity-60 shadow-md cursor-pointer"
+          className="inline-flex items-center gap-2 px-6 py-3 bg-emerald text-white rounded-lg font-bold hover:bg-emerald-hover transition-all disabled:opacity-60 shadow-md cursor-pointer"
         >
           {savedSuccess ? (
             <>
@@ -213,7 +213,7 @@ export default function AdminSiteConfigPage() {
         </button>
 
         {savedSuccess && (
-          <span className="text-sm font-semibold text-[#0f5238] animate-fadeIn">
+          <span className="text-sm font-semibold text-emerald animate-fadeIn">
             Changes saved to database and live across the site.
           </span>
         )}

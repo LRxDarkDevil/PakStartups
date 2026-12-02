@@ -21,10 +21,10 @@ export default function AdminGuard({ children }: { children: React.ReactNode }) 
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#f5fbf7]">
+      <div className="min-h-screen flex items-center justify-center bg-paper">
         <div className="flex flex-col items-center gap-4">
-          <span className="inline-block w-10 h-10 border-4 border-[#0f5238]/20 border-t-[#0f5238] rounded-full animate-spin" />
-          <p className="text-[#404943] font-medium text-sm">Verifying admin access…</p>
+          <span className="inline-block w-10 h-10 border-4 border-emerald/20 border-t-emerald rounded-full animate-spin" />
+          <p className="text-ink-soft font-medium text-sm">Verifying admin access…</p>
         </div>
       </div>
     );
@@ -33,8 +33,8 @@ export default function AdminGuard({ children }: { children: React.ReactNode }) 
   // While profile loads but user is authenticated, wait
   if (user && !profile) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#f5fbf7]">
-        <span className="inline-block w-10 h-10 border-4 border-[#0f5238]/20 border-t-[#0f5238] rounded-full animate-spin" />
+      <div className="min-h-screen flex items-center justify-center bg-paper">
+        <span className="inline-block w-10 h-10 border-4 border-emerald/20 border-t-emerald rounded-full animate-spin" />
       </div>
     );
   }

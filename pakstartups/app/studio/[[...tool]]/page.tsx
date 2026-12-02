@@ -21,8 +21,8 @@ export default function StudioPage() {
     return (
       <div className="fixed inset-0 z-50 bg-white flex items-center justify-center">
         <div className="text-center">
-          <span className="inline-block w-8 h-8 border-4 border-[#0f5238]/20 border-t-[#0f5238] rounded-full animate-spin mb-4" />
-          <p className="text-[#404943] font-medium">Loading Studio…</p>
+          <span className="inline-block w-8 h-8 border-4 border-emerald/20 border-t-emerald rounded-full animate-spin mb-4" />
+          <p className="text-ink-soft font-medium">Loading Studio…</p>
         </div>
       </div>
     );

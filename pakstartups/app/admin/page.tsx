@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/Icon";
 import { useState, useEffect } from "react";
 import {
   collection, query, where, orderBy, getDocs,
@@ -44,10 +45,10 @@ export default function AdminDashboardPage() {
       ]);
 
       setStats([
-        { label: "Total Startups", value: allStartups.size, icon: "rocket_launch", color: "bg-[#d5fde2]" },
+        { label: "Total Startups", value: allStartups.size, icon: "rocket_launch", color: "bg-mint" },
         { label: "Pending Approval", value: pendingSnap.size, icon: "pending", color: "bg-amber-50" },
         { label: "Pending Events", value: eventsSnap.size, icon: "event", color: "bg-blue-50" },
-        { label: "Total Users", value: usersSnap.size, icon: "group", color: "bg-[#e8ffee]" },
+        { label: "Total Users", value: usersSnap.size, icon: "group", color: "bg-paper" },
       ]);
       setLoading(false);
     }, (err) => { console.error(err); setLoading(false); });
@@ -72,13 +73,13 @@ export default function AdminDashboardPage() {
       {/* Stats */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {loading
-          ? [...Array(4)].map((_, i) => <div key={i} className="h-20 bg-[#e0e0e0] rounded-xl animate-pulse" />)
+          ? [...Array(4)].map((_, i) => <div key={i} className="h-20 bg-line rounded-xl animate-pulse" />)
           : stats.map((s) => (
             <div key={s.label} className={`${s.color} rounded-xl p-5 flex items-center gap-4`}>
-              <span className="material-symbols-outlined text-[#0f5238] text-3xl">{s.icon}</span>
+              <Icon name={s.icon} className="text-emerald text-3xl" />
               <div>
-                <p className="text-2xl font-black text-[#002112]">{s.value}</p>
-                <p className="text-xs font-bold text-[#404943]">{s.label}</p>
+                <p className="text-2xl font-black text-ink">{s.value}</p>
+                <p className="text-xs font-bold text-ink-soft">{s.label}</p>
               </div>
             </div>
           ))
@@ -87,67 +88,65 @@ export default function AdminDashboardPage() {
 
       {/* Page Header */}
       <div className="flex flex-col gap-1">
-        <h2 className="text-3xl font-extrabold text-[#002112] tracking-tight">Startup Approval Queue</h2>
-        <p className="text-[#404943] font-medium">Review pending startup submissions before they go live. Click any row to view full details.</p>
+        <h2 className="text-3xl font-extrabold text-ink tracking-tight">Startup Approval Queue</h2>
+        <p className="text-ink-soft font-medium">Review pending startup submissions before they go live. Click any row to view full details.</p>
       </div>
 
       {/* Table */}
-      <div className="overflow-hidden bg-white border border-[#bfc9c1]/20 rounded-xl">
+      <div className="overflow-hidden bg-white border border-line-strong/20 rounded-xl">
         {loading ? (
           <div className="p-12 text-center">
-            <span className="inline-block w-8 h-8 border-4 border-[#0f5238]/20 border-t-[#0f5238] rounded-full animate-spin" />
+            <span className="inline-block w-8 h-8 border-4 border-emerald/20 border-t-emerald rounded-full animate-spin" />
           </div>
         ) : queue.length === 0 ? (
           <div className="p-16 text-center">
-            <span className="material-symbols-outlined text-5xl text-[#bfc9c1] mb-3">check_circle</span>
-            <h3 className="text-xl font-bold text-[#002112]">Queue is empty</h3>
-            <p className="text-[#404943] mt-1">All startup submissions have been reviewed.</p>
+            <Icon name="check_circle" className="text-5xl text-line-strong mb-3" />
+            <h3 className="text-xl font-bold text-ink">Queue is empty</h3>
+            <p className="text-ink-soft mt-1">All startup submissions have been reviewed.</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse min-w-[800px]">
-              <thead className="bg-[#f5fbf7] border-b border-[#bfc9c1]/20">
+              <thead className="bg-paper border-b border-line-strong/20">
                 <tr>
-                  <th className="px-6 py-4 text-xs font-semibold uppercase tracking-widest text-[#404943]">Startup</th>
-                  <th className="px-6 py-4 text-xs font-semibold uppercase tracking-widest text-[#404943]">Submitted By</th>
-                  <th className="px-6 py-4 text-xs font-semibold uppercase tracking-widest text-[#404943]">Category</th>
-                  <th className="px-6 py-4 text-xs font-semibold uppercase tracking-widest text-[#404943]">Stage</th>
-                  <th className="px-6 py-4 text-xs font-semibold uppercase tracking-widest text-[#404943]">Submitted</th>
-                  <th className="px-6 py-4 text-xs font-semibold uppercase tracking-widest text-[#404943]">Actions</th>
+                  <th className="px-6 py-4 text-xs font-semibold uppercase tracking-widest text-ink-soft">Startup</th>
+                  <th className="px-6 py-4 text-xs font-semibold uppercase tracking-widest text-ink-soft">Submitted By</th>
+                  <th className="px-6 py-4 text-xs font-semibold uppercase tracking-widest text-ink-soft">Category</th>
+                  <th className="px-6 py-4 text-xs font-semibold uppercase tracking-widest text-ink-soft">Stage</th>
+                  <th className="px-6 py-4 text-xs font-semibold uppercase tracking-widest text-ink-soft">Submitted</th>
+                  <th className="px-6 py-4 text-xs font-semibold uppercase tracking-widest text-ink-soft">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#bfc9c1]/20">
+              <tbody className="divide-y divide-line-strong/20">
                 {queue.map((item) => (
                   <tr
                     key={item.id}
                     onClick={() => setSelectedStartup(item)}
-                    className="hover:bg-[#e8ffee]/50 transition-colors cursor-pointer group"
+                    className="hover:bg-paper/50 transition-colors cursor-pointer group"
                   >
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-2">
-                        <span className="font-bold text-[#002112] group-hover:text-[#0f5238] group-hover:underline transition-colors">
+                        <span className="font-bold text-ink group-hover:text-emerald group-hover:underline transition-colors">
                           {item.name}
                         </span>
-                        <span className="material-symbols-outlined text-xs text-[#0f5238] opacity-0 group-hover:opacity-100 transition-opacity">
-                          info
-                        </span>
+                        <Icon name="info" className="text-xs text-emerald opacity-0 group-hover:opacity-100 transition-opacity" />
                       </div>
                     </td>
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-2">
-                        <div className="w-7 h-7 rounded-full bg-[#b4ef9d] flex items-center justify-center">
-                          <span className="material-symbols-outlined text-sm text-[#0f5238]">person</span>
+                        <div className="w-7 h-7 rounded-full bg-mint flex items-center justify-center">
+                          <Icon name="person" className="text-sm text-emerald" />
                         </div>
-                        <span className="text-sm font-medium text-[#002112]">{item.ownerName}</span>
+                        <span className="text-sm font-medium text-ink">{item.ownerName}</span>
                       </div>
                     </td>
                     <td className="px-6 py-4">
-                      <span className="px-2.5 py-1 rounded bg-[#b4ef9d]/30 text-[#0e5138] text-xs font-bold">{item.category}</span>
+                      <span className="px-2.5 py-1 rounded bg-mint/30 text-emerald-deep text-xs font-bold">{item.category}</span>
                     </td>
                     <td className="px-6 py-4">
-                      <span className="px-2.5 py-1 rounded bg-[#c4ecd2]/30 text-[#2b4e3b] text-xs font-bold">{item.stage}</span>
+                      <span className="px-2.5 py-1 rounded bg-mint/30 text-emerald-deep text-xs font-bold">{item.stage}</span>
                     </td>
-                    <td className="px-6 py-4 text-sm text-[#404943]">{formatDate(item.createdAt)}</td>
+                    <td className="px-6 py-4 text-sm text-ink-soft">{formatDate(item.createdAt)}</td>
                     <td className="px-6 py-4" onClick={(e) => e.stopPropagation()}>
                       <div className="flex items-center gap-2">
                         <button
@@ -155,7 +154,7 @@ export default function AdminDashboardPage() {
                             e.stopPropagation();
                             setSelectedStartup(item);
                           }}
-                          className="text-[#0f5238] hover:bg-[#d5fde2] px-3 py-1.5 rounded-lg text-xs font-bold transition-colors"
+                          className="text-emerald hover:bg-mint px-3 py-1.5 rounded-lg text-xs font-bold transition-colors"
                           title="View Details"
                         >
                           Details
@@ -166,7 +165,7 @@ export default function AdminDashboardPage() {
                             handleApprove(item.id);
                           }}
                           disabled={updating.has(item.id)}
-                          className="bg-[#0f5238] text-white px-4 py-1.5 rounded-lg text-xs font-bold hover:bg-[#2d6a4f] transition-colors disabled:opacity-60"
+                          className="bg-emerald text-white px-4 py-1.5 rounded-lg text-xs font-bold hover:bg-emerald-hover transition-colors disabled:opacity-60"
                         >
                           {updating.has(item.id) ? "…" : "Approve"}
                         </button>

@@ -1,3 +1,4 @@
+import { Icon } from "@/components/ui/Icon";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -6,9 +7,9 @@ import { getPostById } from "@/lib/services/blog";
 type PageParams = { id: string };
 
 const catColors: Record<string, string> = {
-  "Case Study": "bg-[#d5fde2] text-[#0f5238]",
-  "Founder Journey": "bg-[#b7f2a0] text-[#1e5111]",
-  "Lessons Learned": "bg-[#caf2d7] text-[#2d6a4f]",
+  "Case Study": "bg-mint text-emerald",
+  "Founder Journey": "bg-mint text-emerald-deep",
+  "Lessons Learned": "bg-mint text-emerald-hover",
 };
 
 export async function generateMetadata({ params }: { params: Promise<PageParams> }): Promise<Metadata> {
@@ -44,10 +45,10 @@ export default async function BlogPostPage({ params }: { params: Promise<PagePar
 
   return (
     <>
-      <div className="bg-white border-b border-[#e0e0e0]">
+      <div className="bg-white border-b border-line">
         <div className="max-w-3xl mx-auto px-8 py-4 flex items-center gap-2">
-          <Link href="/blog" className="flex items-center gap-1 text-sm text-[#404943] hover:text-[#0f5238] transition-colors font-medium">
-            <span className="material-symbols-outlined text-base">arrow_back</span>
+          <Link href="/blog" className="flex items-center gap-1 text-sm text-ink-soft hover:text-emerald transition-colors font-medium">
+            <Icon name="arrow_back" className="text-base" />
             Back to Stories
           </Link>
         </div>
@@ -59,28 +60,28 @@ export default async function BlogPostPage({ params }: { params: Promise<PagePar
             {post.category}
           </span>
           {post.isFeatured && (
-            <span className="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-widest bg-[#0f5238] text-white">
+            <span className="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-widest bg-emerald text-white">
               Featured
             </span>
           )}
         </div>
 
-        <h1 className="text-4xl md:text-5xl font-black text-[#002112] tracking-tight leading-tight mb-6">
+        <h1 className="text-4xl md:text-5xl font-black text-ink tracking-tight leading-tight mb-6">
           {post.title}
         </h1>
 
-        <p className="text-xl text-[#404943] leading-relaxed mb-8 font-medium">
+        <p className="text-xl text-ink-soft leading-relaxed mb-8 font-medium">
           {post.excerpt}
         </p>
 
-        <div className="flex items-center gap-4 mb-10 pb-10 border-b border-[#e0e0e0]">
-          <div className="w-10 h-10 rounded-full bg-[#d5fde2] flex items-center justify-center shrink-0">
-            <span className="material-symbols-outlined text-[#0f5238]">person</span>
+        <div className="flex items-center gap-4 mb-10 pb-10 border-b border-line">
+          <div className="w-10 h-10 rounded-full bg-mint flex items-center justify-center shrink-0">
+            <Icon name="person" className="text-emerald" />
           </div>
           <div>
-            <p className="font-bold text-[#002112]">{post.authorName}</p>
+            <p className="font-bold text-ink">{post.authorName}</p>
             {(post.startupName || post.readTime) && (
-              <p className="text-sm text-[#707973]">
+              <p className="text-sm text-muted">
                 {[post.startupName, post.readTime].filter(Boolean).join(" · ")}
               </p>
             )}
@@ -88,21 +89,21 @@ export default async function BlogPostPage({ params }: { params: Promise<PagePar
         </div>
 
         {post.cover && (
-          <div className="w-full aspect-[16/9] rounded-2xl overflow-hidden mb-10 border border-[#e0e0e0]">
+          <div className="w-full aspect-[16/9] rounded-2xl overflow-hidden mb-10 border border-line">
             <img src={post.cover} alt={post.title} className="w-full h-full object-cover" />
           </div>
         )}
 
-        <div className="space-y-10 text-[#404943] leading-relaxed">
+        <div className="space-y-10 text-ink-soft leading-relaxed">
           {post.challenge && (
             <div>
-              <h2 className="text-2xl font-black text-[#002112] mb-4">The Biggest Challenge</h2>
+              <h2 className="text-2xl font-black text-ink mb-4">The Biggest Challenge</h2>
               <p className="text-lg leading-relaxed">{post.challenge}</p>
             </div>
           )}
           {post.outcome && (
             <div>
-              <h2 className="text-2xl font-black text-[#002112] mb-4">The Result</h2>
+              <h2 className="text-2xl font-black text-ink mb-4">The Result</h2>
               <p className="text-lg leading-relaxed">{post.outcome}</p>
             </div>
           )}
@@ -112,12 +113,12 @@ export default async function BlogPostPage({ params }: { params: Promise<PagePar
         </div>
       </article>
 
-      <section className="bg-[#d5fde2] py-16 px-8 mt-8">
+      <section className="bg-mint py-16 px-8 mt-8">
         <div className="max-w-3xl mx-auto text-center">
-          <h2 className="text-3xl font-black text-[#002112] mb-3">Have a story to share?</h2>
-          <p className="text-[#404943] mb-6">Share your founder journey with Pakistan&apos;s startup community.</p>
-          <Link href="/blog/submit" className="px-8 py-3 bg-[#0f5238] text-white rounded-lg font-bold hover:bg-[#2d6a4f] transition-all inline-flex items-center gap-2">
-            <span className="material-symbols-outlined text-sm">edit</span>
+          <h2 className="text-3xl font-black text-ink mb-3">Have a story to share?</h2>
+          <p className="text-ink-soft mb-6">Share your founder journey with Pakistan&apos;s startup community.</p>
+          <Link href="/blog/submit" className="px-8 py-3 bg-emerald text-white rounded-lg font-bold hover:bg-emerald-hover transition-all inline-flex items-center gap-2">
+            <Icon name="edit" className="text-sm" />
             Submit Your Story
           </Link>
         </div>

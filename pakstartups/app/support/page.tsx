@@ -1,5 +1,5 @@
-import FAQPage from "../faq/page";
+import { redirect } from "next/navigation";
 
 export default function SupportPage() {
-  return <FAQPage />;
+  redirect("/faq");
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/Icon";
 import { useEffect, useState } from "react";
 import { collection, query, where, getDocs } from "firebase/firestore";
 import { db } from "@/lib/firebase/config";
@@ -40,12 +41,12 @@ type Props = {
 const ROLES = ["founder", "freelancer", "student", "investor", "mentor", "admin"];
 
 const roleColors: Record<string, string> = {
-  admin: "bg-[#0f5238] text-white",
-  founder: "bg-[#b4ef9d] text-[#0f5238]",
+  admin: "bg-emerald text-white",
+  founder: "bg-mint text-emerald",
   investor: "bg-blue-100 text-blue-800",
   freelancer: "bg-purple-100 text-purple-800",
   student: "bg-amber-100 text-amber-800",
-  mentor: "bg-[#caf2d7] text-[#0f5238]",
+  mentor: "bg-mint text-emerald",
 };
 
 function formatDate(ts: PlatformUserDetail["createdAt"]) {
@@ -120,13 +121,13 @@ export default function UserDetailsModal({
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-2xl bg-white rounded-2xl shadow-2xl overflow-hidden border border-[#bfc9c1]/30 my-8 max-h-[90vh] flex flex-col"
+        className="relative w-full max-w-2xl bg-white rounded-2xl shadow-2xl overflow-hidden border border-line-strong/30 my-8 max-h-[90vh] flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header */}
-        <div className="bg-[#d5fde2] p-6 border-b border-[#bfc9c1]/20 flex items-start justify-between">
+        <div className="bg-mint p-6 border-b border-line-strong/20 flex items-start justify-between">
           <div className="flex items-center gap-4 pr-8">
-            <div className="w-16 h-16 rounded-full bg-[#0f5238] flex items-center justify-center text-white text-xl font-black ring-4 ring-white shadow-md overflow-hidden shrink-0">
+            <div className="w-16 h-16 rounded-full bg-emerald flex items-center justify-center text-white text-xl font-black ring-4 ring-white shadow-md overflow-hidden shrink-0">
               {user.photoURL ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
@@ -140,7 +141,7 @@ export default function UserDetailsModal({
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <h3 className="text-2xl font-black text-[#002112] tracking-tight">
+                <h3 className="text-2xl font-black text-ink tracking-tight">
                   {displayName}
                 </h3>
                 <span
@@ -151,7 +152,7 @@ export default function UserDetailsModal({
                   {currentRole}
                 </span>
               </div>
-              <p className="text-sm font-medium text-[#404943] mt-0.5">
+              <p className="text-sm font-medium text-ink-soft mt-0.5">
                 {user.email || "No email address"}
               </p>
             </div>
@@ -159,10 +160,10 @@ export default function UserDetailsModal({
 
           <button
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-white/80 hover:bg-white text-[#002112] flex items-center justify-center transition-colors shadow-sm shrink-0"
+            className="w-8 h-8 rounded-full bg-white/80 hover:bg-white text-ink flex items-center justify-center transition-colors shadow-sm shrink-0"
             aria-label="Close modal"
           >
-            <span className="material-symbols-outlined text-lg">close</span>
+            <Icon name="close" className="text-lg" />
           </button>
         </div>
 
@@ -170,27 +171,27 @@ export default function UserDetailsModal({
         <div className="p-6 space-y-6 overflow-y-auto flex-1">
           {/* Quick User Stats / Overview */}
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-            <div className="bg-[#f5fbf7] p-3 rounded-xl border border-[#bfc9c1]/20">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[#707973] block">
+            <div className="bg-paper p-3 rounded-xl border border-line-strong/20">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-muted block">
                 User ID
               </span>
-              <span className="font-mono text-xs font-bold text-[#002112] truncate block mt-1">
+              <span className="font-mono text-xs font-bold text-ink truncate block mt-1">
                 {user.id}
               </span>
             </div>
-            <div className="bg-[#f5fbf7] p-3 rounded-xl border border-[#bfc9c1]/20">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[#707973] block">
+            <div className="bg-paper p-3 rounded-xl border border-line-strong/20">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-muted block">
                 Joined Date
               </span>
-              <span className="text-xs font-bold text-[#002112] block mt-1">
+              <span className="text-xs font-bold text-ink block mt-1">
                 {formatDate(user.createdAt)}
               </span>
             </div>
-            <div className="bg-[#f5fbf7] p-3 rounded-xl border border-[#bfc9c1]/20 col-span-2 sm:col-span-1">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[#707973] block">
+            <div className="bg-paper p-3 rounded-xl border border-line-strong/20 col-span-2 sm:col-span-1">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-muted block">
                 Location
               </span>
-              <span className="text-xs font-bold text-[#002112] block mt-1 truncate">
+              <span className="text-xs font-bold text-ink block mt-1 truncate">
                 {user.city
                   ? `${user.city}${user.region ? `, ${user.region}` : ""}`
                   : "Not specified"}
@@ -201,10 +202,10 @@ export default function UserDetailsModal({
           {/* Bio */}
           {user.bio && (
             <div>
-              <h4 className="text-xs font-bold uppercase tracking-widest text-[#707973] mb-2">
+              <h4 className="text-xs font-bold uppercase tracking-widest text-muted mb-2">
                 Bio
               </h4>
-              <p className="text-sm text-[#002112] bg-[#f8fcf9] p-4 rounded-xl border border-[#bfc9c1]/20 leading-relaxed">
+              <p className="text-sm text-ink bg-paper p-4 rounded-xl border border-line-strong/20 leading-relaxed">
                 {user.bio}
               </p>
             </div>
@@ -212,12 +213,12 @@ export default function UserDetailsModal({
 
           {/* Role Management */}
           {onRoleChange && (
-            <div className="bg-[#e8ffee]/60 p-4 rounded-xl border border-[#bfc9c1]/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="bg-paper/60 p-4 rounded-xl border border-line-strong/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h5 className="text-xs font-bold uppercase tracking-wider text-[#0f5238]">
+                <h5 className="text-xs font-bold uppercase tracking-wider text-emerald">
                   Manage User Role
                 </h5>
-                <p className="text-xs text-[#404943]">
+                <p className="text-xs text-ink-soft">
                   Current role is <strong>{currentRole}</strong>.
                 </p>
               </div>
@@ -227,7 +228,7 @@ export default function UserDetailsModal({
                   value={currentRole}
                   disabled={isUpdating}
                   onChange={(e) => onRoleChange(user.id, e.target.value)}
-                  className="bg-white border border-[#0f5238]/30 text-[#002112] text-xs font-bold rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#0f5238] outline-none disabled:opacity-50"
+                  className="bg-white border border-emerald/30 text-ink text-xs font-bold rounded-lg px-3 py-2 focus:ring-2 focus:ring-emerald outline-none disabled:opacity-50"
                 >
                   {ROLES.map((r) => (
                     <option key={r} value={r}>
@@ -241,15 +242,15 @@ export default function UserDetailsModal({
 
           {/* Associated Startups */}
           <div>
-            <h4 className="text-xs font-bold uppercase tracking-widest text-[#707973] mb-2">
+            <h4 className="text-xs font-bold uppercase tracking-widest text-muted mb-2">
               Associated Startups ({startups.length})
             </h4>
             {loadingStartups ? (
               <div className="p-4 text-center">
-                <span className="inline-block w-5 h-5 border-2 border-[#0f5238]/20 border-t-[#0f5238] rounded-full animate-spin" />
+                <span className="inline-block w-5 h-5 border-2 border-emerald/20 border-t-emerald rounded-full animate-spin" />
               </div>
             ) : startups.length === 0 ? (
-              <p className="text-xs text-[#707973] italic bg-[#f5fbf7] p-3 rounded-xl border border-[#bfc9c1]/20">
+              <p className="text-xs text-muted italic bg-paper p-3 rounded-xl border border-line-strong/20">
                 No startups submitted by this user yet.
               </p>
             ) : (
@@ -257,11 +258,11 @@ export default function UserDetailsModal({
                 {startups.map((s) => (
                   <div
                     key={s.id}
-                    className="flex items-center justify-between p-3 bg-[#f5fbf7] rounded-xl border border-[#bfc9c1]/20 text-xs"
+                    className="flex items-center justify-between p-3 bg-paper rounded-xl border border-line-strong/20 text-xs"
                   >
                     <div>
-                      <span className="font-bold text-[#002112]">{s.name}</span>
-                      <div className="flex gap-2 mt-0.5 text-[10px] text-[#707973]">
+                      <span className="font-bold text-ink">{s.name}</span>
+                      <div className="flex gap-2 mt-0.5 text-[10px] text-muted">
                         <span>Stage: {s.stage}</span>
                         <span>•</span>
                         <span>Category: {s.category}</span>
@@ -290,14 +291,14 @@ export default function UserDetailsModal({
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {user.skills && user.skills.length > 0 && (
                 <div>
-                  <h4 className="text-xs font-bold uppercase tracking-widest text-[#707973] mb-2">
+                  <h4 className="text-xs font-bold uppercase tracking-widest text-muted mb-2">
                     Skills
                   </h4>
                   <div className="flex flex-wrap gap-1.5">
                     {user.skills.map((skill, idx) => (
                       <span
                         key={idx}
-                        className="px-2.5 py-1 bg-[#d5fde2] text-[#0f5238] text-xs font-bold rounded-lg"
+                        className="px-2.5 py-1 bg-mint text-emerald text-xs font-bold rounded-lg"
                       >
                         {skill}
                       </span>
@@ -308,7 +309,7 @@ export default function UserDetailsModal({
 
               {user.interests && user.interests.length > 0 && (
                 <div>
-                  <h4 className="text-xs font-bold uppercase tracking-widest text-[#707973] mb-2">
+                  <h4 className="text-xs font-bold uppercase tracking-widest text-muted mb-2">
                     Interests
                   </h4>
                   <div className="flex flex-wrap gap-1.5">
@@ -329,7 +330,7 @@ export default function UserDetailsModal({
           {/* Social Links */}
           {user.socialLinks && Object.keys(user.socialLinks).length > 0 && (
             <div>
-              <h4 className="text-xs font-bold uppercase tracking-widest text-[#707973] mb-2">
+              <h4 className="text-xs font-bold uppercase tracking-widest text-muted mb-2">
                 Social Links
               </h4>
               <div className="flex flex-wrap gap-2">
@@ -344,12 +345,10 @@ export default function UserDetailsModal({
                       href={href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#e3eae6] text-[#002112] text-xs font-bold hover:bg-[#b4ef9d] transition-colors"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sand text-ink text-xs font-bold hover:bg-mint transition-colors"
                     >
                       <span className="capitalize">{platform}</span>
-                      <span className="material-symbols-outlined text-xs">
-                        open_in_new
-                      </span>
+                      <Icon name="open_in_new" className="text-xs" />
                     </a>
                   );
                 })}
@@ -359,10 +358,10 @@ export default function UserDetailsModal({
         </div>
 
         {/* Modal Footer */}
-        <div className="bg-[#f5fbf7] p-4 border-t border-[#bfc9c1]/20 flex justify-end">
+        <div className="bg-paper p-4 border-t border-line-strong/20 flex justify-end">
           <button
             onClick={onClose}
-            className="px-6 py-2 rounded-xl bg-[#0f5238] text-white text-xs font-bold hover:bg-[#2d6a4f] transition-all shadow-md"
+            className="px-6 py-2 rounded-xl bg-emerald text-white text-xs font-bold hover:bg-emerald-hover transition-all shadow-md"
           >
             Close
           </button>

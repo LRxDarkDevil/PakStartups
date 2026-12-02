@@ -1,76 +1,91 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { doc, setDoc, serverTimestamp } from "firebase/firestore";
+import { useState } from "react";
+import { doc, serverTimestamp, setDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase/config";
 import { useAuth } from "@/lib/context/AuthContext";
+import { Button } from "@/components/ui/Button";
+import { Field, Input } from "@/components/ui/Field";
 
-export default function SocialAccountsPage() {
-    const { user, profile } = useAuth();
-    const [form, setForm] = useState({ linkedin: "", github: "", x: "" });
-    const [saving, setSaving] = useState(false);
-    const [saved, setSaved] = useState(false);
+const FIELDS = [
+  { key: "linkedin", label: "LinkedIn" },
+  { key: "github", label: "GitHub" },
+  { key: "x", label: "X (Twitter)" },
+  { key: "website", label: "Personal website" },
+] as const;
 
-    useEffect(() => {
-        setForm({
-            linkedin: profile?.socialLinks?.linkedin ?? "",
-            github: profile?.socialLinks?.github ?? "",
-            x: profile?.socialLinks?.x ?? profile?.socialLinks?.twitter ?? "",
-        });
-    }, [profile]);
+type Links = Record<(typeof FIELDS)[number]["key"], string>;
 
-    const handleSave = async () => {
-        if (!user) return;
-        setSaving(true);
-        try {
-            const socialLinks = Object.fromEntries(
-                Object.entries(form).filter(([, value]) => value.trim())
-            );
-            await setDoc(doc(db, "users", user.uid), {
-                socialLinks,
-                updatedAt: serverTimestamp(),
-            }, { merge: true });
-            setSaved(true);
-            setTimeout(() => setSaved(false), 2500);
-        } finally {
-            setSaving(false);
-        }
-    };
+function SocialForm({ uid, initial }: { uid: string; initial: Links }) {
+  const [form, setForm] = useState<Links>(initial);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [saving, setSaving] = useState(false);
+  const [status, setStatus] = useState("");
+
+  const save = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const errs: Record<string, string> = {};
+    for (const f of FIELDS) {
+      const v = form[f.key].trim();
+      if (v && !/^https:\/\/\S+$/i.test(v)) errs[f.key] = "Paste the full link, starting with https://";
+    }
+    setErrors(errs);
+    if (Object.keys(errs).length) return;
+    setSaving(true);
+    try {
+      const socialLinks = Object.fromEntries(Object.entries(form).map(([k, v]) => [k, v.trim()]).filter(([, v]) => v));
+      await setDoc(doc(db, "users", uid), { socialLinks, updatedAt: serverTimestamp() }, { merge: true });
+      setStatus("Saved.");
+    } catch {
+      setStatus("That didn't save. Try again.");
+    } finally {
+      setSaving(false);
+    }
+  };
 
   return (
-    <div className="bg-white rounded-2xl p-8 shadow-[0_4px_24px_rgba(15,82,56,0.06)]">
-      <h2 className="text-2xl font-bold text-[#002112] mb-2">Social Accounts</h2>
-      <p className="text-[#707973] text-sm mb-8">Link your social profiles to build trust within the community.</p>
+    <form onSubmit={save} noValidate className="rounded-[var(--radius-card)] border border-line bg-surface p-5 sm:p-7">
+      <h2 className="font-display text-xl font-semibold text-ink">Social links</h2>
+      <p className="mt-1 text-sm text-ink-soft">Shown on your public profile so people can reach you.</p>
+      <div className="mt-5 space-y-5">
+        {FIELDS.map((f) => (
+          <Field key={f.key} label={f.label} optional error={errors[f.key]}>
+            {(p) => (
+              <Input
+                {...p}
+                type="url"
+                placeholder="https://"
+                value={form[f.key]}
+                onChange={(e) => {
+                  setStatus("");
+                  setForm((x) => ({ ...x, [f.key]: e.target.value }));
+                }}
+              />
+            )}
+          </Field>
+        ))}
+      </div>
+      <div className="mt-6 flex items-center gap-4 border-t border-line pt-5">
+        <Button type="submit" loading={saving}>
+          Save
+        </Button>
+        <p className="text-sm text-muted" aria-live="polite">
+          {status}
+        </p>
+      </div>
+    </form>
+  );
+}
 
-            <div className="space-y-6 max-w-2xl">
-                {[
-                    { label: "LinkedIn", key: "linkedin", color: "#0077b5", hint: "https://linkedin.com/in/your-name" },
-                    { label: "GitHub", key: "github", color: "#333", hint: "https://github.com/your-handle" },
-                    { label: "X (Twitter)", key: "x", color: "#000", hint: "https://x.com/your-handle" },
-                ].map((item) => (
-                    <div key={item.key} className="p-4 border border-[#bfc9c1] rounded-xl space-y-3">
-                        <div className="flex items-center gap-4">
-                            <div className="w-10 h-10 rounded-lg flex items-center justify-center text-white font-bold" style={{ backgroundColor: item.color }}>
-                                {item.label === "GitHub" ? <span className="material-symbols-outlined">code</span> : item.label === "X (Twitter)" ? "𝕏" : "in"}
-                            </div>
-                            <div>
-                                <h4 className="font-bold text-[#002112]">{item.label}</h4>
-                                <p className="text-sm text-[#707973]">Add your public profile link or handle.</p>
-                            </div>
-                        </div>
-                        <input
-                            value={form[item.key as keyof typeof form]}
-                            onChange={(e) => setForm((prev) => ({ ...prev, [item.key]: e.target.value }))}
-                            placeholder={item.hint}
-                            className="w-full px-4 py-3 border border-[#e0e0e0] rounded-lg text-[#002112] focus:ring-2 focus:ring-[#0f5238]/40 focus:border-[#0f5238] outline-none transition-all"
-                        />
-                    </div>
-                ))}
-
-                <button onClick={() => void handleSave()} disabled={saving} className="px-6 py-3 bg-[#0f5238] text-white rounded-lg font-bold hover:bg-[#2d6a4f] transition-all disabled:opacity-60">
-                    {saved ? "Saved!" : saving ? "Saving…" : "Save Social Links"}
-                </button>
-            </div>
-    </div>
+export default function SocialPage() {
+  const { user, profile } = useAuth();
+  if (!user) return null;
+  const s = profile?.socialLinks ?? {};
+  return (
+    <SocialForm
+      key={profile ? "loaded" : "empty"}
+      uid={user.uid}
+      initial={{ linkedin: s.linkedin ?? "", github: s.github ?? "", x: s.x ?? s.twitter ?? "", website: s.website ?? "" }}
+    />
   );
 }

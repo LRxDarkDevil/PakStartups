@@ -70,7 +70,7 @@ export function TagInput({
   return (
     <div
       onClick={() => inputRef.current?.focus()}
-      className="min-h-[140px] w-full p-3 bg-white border border-[#e0e0e0] rounded-xl focus-within:border-[#0f5238] focus-within:ring-2 focus-within:ring-[#0f5238]/20 transition-all flex flex-wrap content-start gap-2 cursor-text"
+      className="min-h-[140px] w-full p-3 bg-white border border-line rounded-xl focus-within:border-emerald focus-within:ring-2 focus-within:ring-emerald/20 transition-all flex flex-wrap content-start gap-2 cursor-text"
     >
       {tags.map((tag, index) => {
         const isPinned = pinnedTags ? pinnedTags.includes(tag) : false;
@@ -80,7 +80,7 @@ export function TagInput({
             className={`inline-flex items-center gap-1.5 px-3 py-1 text-sm font-semibold rounded-full animate-fadeIn select-none group transition-all ${
               isPinned
                 ? "bg-amber-50 text-amber-900 border border-amber-300/80 shadow-xs"
-                : "bg-[#0f5238]/10 text-[#0f5238] border border-[#0f5238]/20 hover:bg-[#0f5238]/15"
+                : "bg-emerald/10 text-emerald border border-emerald/20 hover:bg-emerald/15"
             }`}
           >
             {onTogglePin && (
@@ -94,7 +94,7 @@ export function TagInput({
                 className={`p-0.5 rounded-full transition-colors ${
                   isPinned
                     ? "text-amber-700 hover:bg-amber-200/60"
-                    : "text-[#0f5238]/60 hover:text-[#0f5238] hover:bg-[#0f5238]/20"
+                    : "text-emerald/60 hover:text-emerald hover:bg-emerald/20"
                 }`}
                 aria-label={`Toggle pin for tag ${tag}`}
               >
@@ -132,7 +132,7 @@ export function TagInput({
           onPaste={handlePaste}
           placeholder={tags.length === 0 ? placeholder : "Add item..."}
           aria-label={ariaLabel}
-          className="w-full bg-transparent text-sm text-[#002112] placeholder-[#a0a0a0] focus:outline-none py-1"
+          className="w-full bg-transparent text-sm text-ink placeholder-muted focus:outline-none py-1"
         />
         {inputValue.trim() && (
           <button
@@ -141,7 +141,7 @@ export function TagInput({
               e.stopPropagation();
               addTag(inputValue);
             }}
-            className="ml-1 px-2.5 py-1 text-xs font-medium bg-[#0f5238] text-white rounded-lg flex items-center gap-1 hover:bg-[#2d6a4f] transition-colors shrink-0 shadow-sm"
+            className="ml-1 px-2.5 py-1 text-xs font-medium bg-emerald text-white rounded-lg flex items-center gap-1 hover:bg-emerald-hover transition-colors shrink-0 shadow-sm"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Add</span>

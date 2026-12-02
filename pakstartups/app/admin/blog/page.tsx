@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "@/components/ui/Icon";
 import { useState, useEffect, useMemo } from "react";
 import { collection, query, where, onSnapshot, updateDoc, doc, serverTimestamp, limit, getDocs } from "firebase/firestore";
 import { db } from "@/lib/firebase/config";
@@ -88,85 +89,85 @@ export default function AdminBlogPage() {
     <div className="p-8 space-y-8">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h2 className="text-3xl font-extrabold text-[#002112] tracking-tight">Blog &amp; Stories</h2>
-          <p className="text-[#404943] font-medium mt-1">Review, approve, and feature blog submissions.</p>
+          <h2 className="text-3xl font-extrabold text-ink tracking-tight">Blog &amp; Stories</h2>
+          <p className="text-ink-soft font-medium mt-1">Review, approve, and feature blog submissions.</p>
         </div>
         <div className="flex gap-3">
-          <div className="bg-[#fef3c7] text-[#92400e] px-4 py-2 rounded-lg text-sm font-bold flex items-center gap-2">
-            <span className="material-symbols-outlined text-sm">star</span>
+          <div className="bg-amber-soft text-amber px-4 py-2 rounded-lg text-sm font-bold flex items-center gap-2">
+            <Icon name="star" className="text-sm" />
             Blog Featured: 1 max
           </div>
-          <div className={`px-4 py-2 rounded-lg text-sm font-bold flex items-center gap-2 ${homePinCount >= MAX_HOME_PINS ? "bg-[#fee2e2] text-red-700" : "bg-[#dcfce7] text-[#166534]"}`}>
-            <span className="material-symbols-outlined text-sm">home</span>
+          <div className={`px-4 py-2 rounded-lg text-sm font-bold flex items-center gap-2 ${homePinCount >= MAX_HOME_PINS ? "bg-danger-soft text-red-700" : "bg-mint text-emerald-deep"}`}>
+            <Icon name="home" className="text-sm" />
             Home Stories: {homePinCount}/{MAX_HOME_PINS}
           </div>
         </div>
       </div>
 
-      <div className="bg-[#f0fdf4] border border-[#bbf7d0] rounded-xl p-4 text-sm text-[#166534] space-y-1">
+      <div className="bg-mint-soft border border-mint rounded-xl p-4 text-sm text-emerald-deep space-y-1">
         <p className="font-bold">Pin controls (approved posts only):</p>
         <p><span className="font-semibold">Blog Featured</span> — shows as the hero banner at the top of /blog. Only 1 at a time.</p>
         <p><span className="font-semibold">Home Stories</span> — appears in the &quot;Founder Stories&quot; section on the home page. Up to {MAX_HOME_PINS} at a time. Remove all to hide the section.</p>
       </div>
 
-      <div className="flex gap-4 border-b border-[#e0e0e0]">
+      <div className="flex gap-4 border-b border-line">
         {(["pending", "approved", "all"] as const).map((t) => (
           <button
             key={t}
             onClick={() => setTab(t)}
-            className={`pb-3 text-sm font-bold capitalize transition-colors ${tab === t ? "text-[#0f5238] border-b-2 border-[#0f5238]" : "text-[#404943] hover:text-[#0f5238]"}`}
+            className={`pb-3 text-sm font-bold capitalize transition-colors ${tab === t ? "text-emerald border-b-2 border-emerald" : "text-ink-soft hover:text-emerald"}`}
           >
             {t === "all" ? "All Posts" : t === "pending" ? "Pending Review" : "Approved"}
           </button>
         ))}
       </div>
 
-      <div className="overflow-x-auto bg-white border border-[#bfc9c1]/20 rounded-xl">
+      <div className="overflow-x-auto bg-white border border-line-strong/20 rounded-xl">
         {loading ? (
-          <div className="p-12 text-center"><span className="inline-block w-8 h-8 border-4 border-[#0f5238]/20 border-t-[#0f5238] rounded-full animate-spin" /></div>
+          <div className="p-12 text-center"><span className="inline-block w-8 h-8 border-4 border-emerald/20 border-t-emerald rounded-full animate-spin" /></div>
         ) : posts.length === 0 ? (
           <div className="p-16 text-center">
-            <span className="material-symbols-outlined text-5xl text-[#bfc9c1]">article</span>
-            <p className="text-[#404943] mt-2">No {tab} posts found.</p>
+            <Icon name="article" className="text-5xl text-line-strong" />
+            <p className="text-ink-soft mt-2">No {tab} posts found.</p>
           </div>
         ) : (
           <table className="w-full text-left border-collapse min-w-[900px]">
-            <thead className="bg-[#f5fbf7] border-b border-[#bfc9c1]/20">
+            <thead className="bg-paper border-b border-line-strong/20">
               <tr>
-                <th className="px-5 py-4 text-xs font-semibold uppercase tracking-widest text-[#404943]">Title</th>
-                <th className="px-5 py-4 text-xs font-semibold uppercase tracking-widest text-[#404943]">Author</th>
-                <th className="px-5 py-4 text-xs font-semibold uppercase tracking-widest text-[#404943]">Category</th>
-                <th className="px-5 py-4 text-xs font-semibold uppercase tracking-widest text-[#404943]">Submitted</th>
-                <th className="px-5 py-4 text-xs font-semibold uppercase tracking-widest text-[#404943]">Status</th>
-                <th className="px-5 py-4 text-xs font-semibold uppercase tracking-widest text-[#404943]">Actions</th>
+                <th className="px-5 py-4 text-xs font-semibold uppercase tracking-widest text-ink-soft">Title</th>
+                <th className="px-5 py-4 text-xs font-semibold uppercase tracking-widest text-ink-soft">Author</th>
+                <th className="px-5 py-4 text-xs font-semibold uppercase tracking-widest text-ink-soft">Category</th>
+                <th className="px-5 py-4 text-xs font-semibold uppercase tracking-widest text-ink-soft">Submitted</th>
+                <th className="px-5 py-4 text-xs font-semibold uppercase tracking-widest text-ink-soft">Status</th>
+                <th className="px-5 py-4 text-xs font-semibold uppercase tracking-widest text-ink-soft">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#bfc9c1]/20">
+            <tbody className="divide-y divide-line-strong/20">
               {posts.map((p) => (
-                <tr key={p.id} className="hover:bg-[#f5fbf7] transition-colors">
+                <tr key={p.id} className="hover:bg-paper transition-colors">
                   <td className="px-5 py-4 max-w-[240px]">
                     <div className="flex items-center gap-1.5 flex-wrap">
                       {p.isFeatured && (
-                        <span title="Pinned to blog featured" className="material-symbols-outlined text-sm text-[#f59e0b]">star</span>
+                        <span title="Pinned to blog featured"><Icon name="star" className="text-sm text-amber" /></span>
                       )}
                       {p.isPinnedHome && (
-                        <span title="Pinned to home page" className="material-symbols-outlined text-sm text-[#16a34a]">home</span>
+                        <span title="Pinned to home page"><Icon name="home" className="text-sm text-emerald" /></span>
                       )}
-                      <span className="font-bold text-[#002112] truncate">{p.title}</span>
+                      <span className="font-bold text-ink truncate">{p.title}</span>
                     </div>
                   </td>
-                  <td className="px-5 py-4 text-sm text-[#404943]">{p.authorName}</td>
-                  <td className="px-5 py-4"><span className="px-2 py-0.5 bg-[#b4ef9d]/30 text-[#0e5138] text-xs font-bold rounded">{p.category}</span></td>
-                  <td className="px-5 py-4 text-sm text-[#404943]">{formatDate(p.createdAt)}</td>
+                  <td className="px-5 py-4 text-sm text-ink-soft">{p.authorName}</td>
+                  <td className="px-5 py-4"><span className="px-2 py-0.5 bg-mint/30 text-emerald-deep text-xs font-bold rounded">{p.category}</span></td>
+                  <td className="px-5 py-4 text-sm text-ink-soft">{formatDate(p.createdAt)}</td>
                   <td className="px-5 py-4">
-                    <span className={`px-2 py-0.5 text-xs font-bold rounded capitalize ${p.status === "approved" ? "bg-[#c4ecd2] text-[#0f5238]" : p.status === "pending" ? "bg-amber-100 text-amber-800" : "bg-red-100 text-red-700"}`}>
+                    <span className={`px-2 py-0.5 text-xs font-bold rounded capitalize ${p.status === "approved" ? "bg-mint text-emerald" : p.status === "pending" ? "bg-amber-100 text-amber-800" : "bg-red-100 text-red-700"}`}>
                       {p.status}
                     </span>
                   </td>
                   <td className="px-5 py-4">
                     <div className="flex gap-2 flex-wrap">
                       {p.status !== "approved" && (
-                        <button onClick={() => handleAction(p.id, "approved")} disabled={updating.has(p.id)} className="bg-[#0f5238] text-white px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-[#2d6a4f] transition-colors disabled:opacity-60">
+                        <button onClick={() => handleAction(p.id, "approved")} disabled={updating.has(p.id)} className="bg-emerald text-white px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-emerald-hover transition-colors disabled:opacity-60">
                           Approve
                         </button>
                       )}
@@ -177,9 +178,9 @@ export default function AdminBlogPage() {
                             onClick={() => handlePinFeatured(p.id, p.isFeatured)}
                             disabled={updating.has(p.id)}
                             title={p.isFeatured ? "Remove from blog featured" : "Set as blog featured story"}
-                            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors disabled:opacity-60 flex items-center gap-1 ${p.isFeatured ? "bg-[#fef3c7] text-[#92400e] hover:bg-[#fde68a]" : "bg-[#fffbeb] text-[#b45309] hover:bg-[#fef3c7] border border-[#fde68a]"}`}
+                            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors disabled:opacity-60 flex items-center gap-1 ${p.isFeatured ? "bg-amber-soft text-amber hover:bg-amber-soft" : "bg-amber-soft text-amber hover:bg-amber-soft border border-amber-soft"}`}
                           >
-                            <span className="material-symbols-outlined text-xs">star</span>
+                            <Icon name="star" className="text-xs" />
                             {p.isFeatured ? "Unfeature" : "Feature"}
                           </button>
 
@@ -193,9 +194,9 @@ export default function AdminBlogPage() {
                                 ? `Home stories full (${MAX_HOME_PINS}/${MAX_HOME_PINS}) — unpin one first`
                                 : "Pin to home page Founder Stories"
                             }
-                            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1 ${p.isPinnedHome ? "bg-[#dcfce7] text-[#166534] hover:bg-[#bbf7d0]" : "bg-[#f0fdf4] text-[#166534] hover:bg-[#dcfce7] border border-[#bbf7d0]"}`}
+                            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1 ${p.isPinnedHome ? "bg-mint text-emerald-deep hover:bg-mint" : "bg-mint-soft text-emerald-deep hover:bg-mint border border-mint"}`}
                           >
-                            <span className="material-symbols-outlined text-xs">home</span>
+                            <Icon name="home" className="text-xs" />
                             {p.isPinnedHome ? "Unpin Home" : "Pin Home"}
                           </button>
                         </>

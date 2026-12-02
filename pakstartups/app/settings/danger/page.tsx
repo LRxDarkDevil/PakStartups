@@ -2,105 +2,100 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { doc, deleteDoc } from "firebase/firestore";
-import { db } from "@/lib/firebase/config";
 import { useAuth } from "@/lib/context/AuthContext";
-import { logout } from "@/lib/firebase/auth";
+import { deleteMyAccount, exportMyData } from "@/lib/services/account";
+import { Button } from "@/components/ui/Button";
+import { Field, Input } from "@/components/ui/Field";
+import { Modal } from "@/components/ui/Modal";
+import { ErrorState } from "@/components/ui/States";
 
 export default function DangerZonePage() {
   const { user, profile } = useAuth();
   const router = useRouter();
   const [exporting, setExporting] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [confirmText, setConfirmText] = useState("");
   const [deleting, setDeleting] = useState(false);
+  const [error, setError] = useState("");
 
-  const handleExportData = () => {
+  const doExport = async () => {
     if (!user) return;
     setExporting(true);
+    setError("");
     try {
-      const dataToExport = {
-        exportedAt: new Date().toISOString(),
-        user: {
-          uid: user.uid,
-          email: user.email,
-          displayName: user.displayName,
-          emailVerified: user.emailVerified,
-        },
-        profile: profile || {},
-        instructions: "This is a package of your personal account data on the PakStartups platform.",
-      };
-      
-      const blob = new Blob([JSON.stringify(dataToExport, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = `pakstartups-data-export-${user.uid}.json`;
-      link.click();
+      const data = await exportMyData(user, profile);
+      const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "pakstartups-my-data.json";
+      a.click();
       URL.revokeObjectURL(url);
-    } catch (err) {
-      console.error("Failed to export data:", err);
-      alert("Failed to export account data. Please try again.");
+    } catch {
+      setError("The export didn't work. Try again.");
     } finally {
       setExporting(false);
     }
   };
 
-  const handleDeleteAccount = async () => {
+  const doDelete = async () => {
     if (!user) return;
-    const confirmDelete = window.confirm(
-      "WARNING: Are you absolutely sure you want to delete your account? This will permanently remove your profile, startups, and data from PakStartups. This action is irreversible."
-    );
-    if (!confirmDelete) return;
-
     setDeleting(true);
+    setError("");
     try {
-      // 1. Delete user profile doc from Firestore
-      await deleteDoc(doc(db, "users", user.uid));
-      // 2. Sign out the user
-      await logout();
-      alert("Your account has been successfully deleted.");
+      await deleteMyAccount(user);
       router.push("/");
-    } catch (err: unknown) {
-      console.error(err);
-      alert(err instanceof Error ? err.message : "Failed to delete account. Please try again.");
-    } finally {
+    } catch (err) {
+      const code = (err as { code?: string })?.code ?? "";
+      setError(
+        code.includes("popup")
+          ? "You need to confirm with Google to delete your account. Try again and complete the sign-in window."
+          : "Something went wrong part-way through. Try again, or contact us and we'll finish it for you."
+      );
       setDeleting(false);
     }
   };
 
   return (
-    <div className="bg-white rounded-2xl p-8 shadow-[0_4px_24px_rgba(15,82,56,0.06)] border border-red-100">
-      <h2 className="text-2xl font-bold text-red-600 mb-2">Danger Zone</h2>
-      <p className="text-[#707973] text-sm mb-8">Irreversible actions regarding your data and account.</p>
+    <div className="space-y-6">
+      <section className="rounded-[var(--radius-card)] border border-line bg-surface p-5 sm:p-7">
+        <h2 className="font-display text-xl font-semibold text-ink">Download your data</h2>
+        <p className="mt-1 text-sm text-ink-soft">Your profile, workspaces with every step and note, and your listings, as a JSON file.</p>
+        <Button variant="secondary" className="mt-4" onClick={doExport} loading={exporting}>
+          Download
+        </Button>
+      </section>
 
-      <div className="space-y-6 max-w-2xl">
-        <div className="flex flex-col md:flex-row md:items-center justify-between p-6 border border-red-200 rounded-xl bg-red-50/50 gap-4">
-          <div>
-            <h4 className="font-bold text-red-700">Export Account Data</h4>
-            <p className="text-sm text-red-600/80 mt-1">Download a copy of all your submitted startups, connections, and platform activity in JSON format.</p>
-          </div>
-          <button
-            onClick={handleExportData}
-            disabled={exporting || !user}
-            className="whitespace-nowrap px-4 py-2 border border-red-300 text-red-700 bg-white rounded-lg text-sm font-bold shadow-sm hover:bg-red-50 transition-all disabled:opacity-50"
-          >
-            {exporting ? "Exporting..." : "Request Data Export"}
-          </button>
-        </div>
+      <section className="rounded-[var(--radius-card)] border border-danger/30 bg-surface p-5 sm:p-7">
+        <h2 className="font-display text-xl font-semibold text-danger">Delete your account</h2>
+        <p className="mt-1 text-sm leading-relaxed text-ink-soft">
+          Permanently deletes your profile, workspaces and notes, your startup listings, and any milestones or updates you&apos;ve published. You&apos;ll be asked to confirm with Google. This can&apos;t be undone.
+        </p>
+        <Button variant="danger" className="mt-4" onClick={() => setOpen(true)}>
+          Delete my account
+        </Button>
+      </section>
 
-        <div className="flex flex-col md:flex-row md:items-center justify-between p-6 border border-red-200 rounded-xl bg-red-50/50 gap-4">
-          <div>
-            <h4 className="font-bold text-red-700">Delete Account & Data</h4>
-            <p className="text-sm text-red-600/80 mt-1">Permanently remove your personal account and all of its contents from the PakStartups ecosystem. This action is not reversible.</p>
-          </div>
-          <button
-            onClick={handleDeleteAccount}
-            disabled={deleting || !user}
-            className="whitespace-nowrap px-4 py-2 bg-red-600 text-white rounded-lg text-sm font-bold shadow-sm hover:bg-red-700 transition-all disabled:opacity-50"
-          >
-            {deleting ? "Deleting..." : "Delete Account"}
-          </button>
-        </div>
-      </div>
+      {error && <ErrorState message={error} />}
+
+      <Modal
+        open={open}
+        onClose={() => setOpen(false)}
+        title="Delete your account?"
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setOpen(false)}>
+              Cancel
+            </Button>
+            <Button variant="danger" onClick={doDelete} loading={deleting} disabled={confirmText.trim().toLowerCase() !== "delete"}>
+              Delete everything
+            </Button>
+          </>
+        }
+      >
+        <Field label='Type "delete" to confirm'>
+          {(p) => <Input {...p} autoComplete="off" value={confirmText} onChange={(e) => setConfirmText(e.target.value)} />}
+        </Field>
+      </Modal>
     </div>
   );
 }
