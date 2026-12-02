@@ -1,21 +1,20 @@
 "use client";
 
-import { usePathname, useSearchParams } from "next/navigation";
-import { usePostHog } from "posthog-js/react";
+import { usePathname } from "next/navigation";
+import posthog from "posthog-js";
 import { useEffect } from "react";
+import { hasAnalyticsConsent } from "@/lib/analytics";
 
+/** Page views without query strings (filters and ids in URLs can be identifying). */
 export default function PostHogPageView() {
   const pathname = usePathname();
-  const searchParams = useSearchParams();
-  const posthog = usePostHog();
 
   useEffect(() => {
-    if (!posthog || !pathname) return;
-    let url = window.location.origin + pathname;
-    const search = searchParams.toString();
-    if (search) url += `?${search}`;
-    posthog.capture("$pageview", { $current_url: url });
-  }, [pathname, searchParams, posthog]);
+    if (!pathname || !hasAnalyticsConsent() || !posthog.__loaded) return;
+    // Collapse private workspace ids out of the path.
+    const safePath = pathname.replace(/^\/dashboard\/startups\/[^/]+/, "/dashboard/startups/:id");
+    posthog.capture("$pageview", { $current_url: window.location.origin + safePath });
+  }, [pathname]);
 
   return null;
 }

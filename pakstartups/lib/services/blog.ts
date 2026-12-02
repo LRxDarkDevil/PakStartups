@@ -66,7 +66,7 @@ export async function getPostById(id: string): Promise<BlogPost | null> {
 }
 
 export async function getHomePinnedPosts(): Promise<BlogPost[]> {
-  const q = query(collection(db, COL), where("isPinnedHome", "==", true), limit(3));
+  const q = query(collection(db, COL), where("isPinnedHome", "==", true), where("status", "==", "approved"), limit(3));
   const snaps = await getDocs(q);
   return snaps.docs
     .map((d) => ({ id: d.id, ...d.data() }) as BlogPost)

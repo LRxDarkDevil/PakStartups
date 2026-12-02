@@ -1,9 +1,16 @@
 rules_version = '2';
 
+// PakStartups Firestore rules.
+// Principles (see NewPlan/03-TECHNICAL-ARCHITECTURE.md §5):
+//   - deny by default; public reads only for approved public projections
+//   - private founder workspaces are owner-only
+//   - anything public about a founder's progress is written by an admin after review
+//   - no self-assigned roles, ownership or moderation status
+
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // ─── Helper Functions ──────────────────────────────────────────────────────
+    // ─── Helpers ───────────────────────────────────────────────────────────────
     function isAuth() {
       return request.auth != null;
     }
@@ -16,6 +23,9 @@ service cloud.firestore {
     }
     function validString(field, minLen, maxLen) {
       return field is string && field.size() >= minLen && field.size() <= maxLen;
+    }
+    function optString(data, key, maxLen) {
+      return !(key in data) || data[key] == null || (data[key] is string && data[key].size() <= maxLen);
     }
     function validRegionId(value) {
       return value is string && value in [
@@ -52,164 +62,319 @@ service cloud.firestore {
         && (!('announcementEndTs' in data) || data.announcementEndTs == null)
         && (!('announcementPriority' in data) || data.announcementPriority == 0);
     }
-    // Restrict self-assigned roles to non-admin roles; only admin can set 'admin'
     function roleNotEscalated() {
       return !('role' in request.resource.data) ||
              (request.resource.data.role != 'admin' && request.resource.data.role is string);
     }
-    // Prevent owners from self-approving moderation status — admin-only field
+    function roleUnchangedOrSafe() {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role'])
+        || roleNotEscalated();
+    }
     function statusUnchanged() {
       return !('status' in request.resource.data) ||
              request.resource.data.status == resource.data.status;
     }
-    // Only the listed fields (and no others) are affected by this update
     function onlyChanged(fields) {
       return request.resource.data.diff(resource.data).affectedKeys().hasOnly(fields);
     }
-    // None of the listed fields are affected by this update
     function noneChanged(fields) {
       return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
     }
-    // Field changed by exactly ±1 (for counter increments/decrements)
     function counterStep(field) {
       let delta = request.resource.data[field] - resource.data[field];
       return delta == 1 || delta == -1;
     }
 
-    // ─── Users ────────────────────────────────────────────────────────────────
+    // ─── Journey helpers (keep in sync with lib/journey/tasks.ts) ─────────────
+    function taskIds() {
+      return ['1.1', '1.2', '1.3', '1.4', '1.5',
+              '2.1', '2.2', '2.3', '2.4', '2.5',
+              '3.1', '3.2', '3.3', '3.4', '3.5',
+              '4.1', '4.2', '4.3', '4.4', '4.5'];
+    }
+    // Compliance and money items never publish notes or evidence.
+    function neverPublicTaskIds() {
+      return ['2.5', '3.1', '3.2', '3.3', '3.4', '3.5', '4.2'];
+    }
+    function workspacePath(wsId) {
+      return /databases/$(database)/documents/startupWorkspaces/$(wsId);
+    }
+    function ownsWorkspace(wsId) {
+      return isAuth()
+        && exists(workspacePath(wsId))
+        && get(workspacePath(wsId)).data.ownerUid == request.auth.uid;
+    }
+    function validStage(value) {
+      return value in ['Idea', 'Building MVP', 'Early Users', 'Generating Revenue'];
+    }
+    function validProgressSnapshot(data) {
+      return !('progressSnapshot' in data) || data.progressSnapshot == null || (
+        data.progressSnapshot is map
+        && data.progressSnapshot.keys().hasOnly(['done', 'applicable', 'guideVersion', 'updatedAt'])
+        && data.progressSnapshot.done is int
+        && data.progressSnapshot.applicable is int
+        && data.progressSnapshot.done >= 0
+        && data.progressSnapshot.done <= data.progressSnapshot.applicable
+        && data.progressSnapshot.applicable <= 20
+        && data.progressSnapshot.guideVersion is string
+      );
+    }
+
+    // ─── Users (private) ─────────────────────────────────────────────────────
+    // Email, preferences and saved items live here. Never publicly readable.
     match /users/{uid} {
-      allow read: if true;
+      allow read: if isOwner(uid) || isAdmin();
       allow create: if isOwner(uid)
         && roleNotEscalated()
         && locationAbsentOrValid(request.resource.data);
-      allow update: if ((isOwner(uid) && roleNotEscalated()) || isAdmin())
+      allow update: if ((isOwner(uid) && roleUnchangedOrSafe() && noneChanged(['uid'])) || isAdmin())
         && locationChangeValid();
-      allow delete: if isAdmin();
+      allow delete: if isOwner(uid) || isAdmin();
     }
 
-    // ─── Volunteer Applications ──────────────────────────────────────────────
+    // ─── Public profiles (explicit public projection of a user) ──────────────
+    match /publicProfiles/{uid} {
+      allow read: if true;
+      allow create, update: if isOwner(uid)
+        && request.resource.data.keys().hasOnly([
+          'uid', 'displayName', 'photoURL', 'bio', 'city', 'region', 'skills', 'socialLinks', 'updatedAt'
+        ])
+        && request.resource.data.uid == uid
+        && validString(request.resource.data.displayName, 0, 100)
+        && optString(request.resource.data, 'bio', 1000)
+        && optString(request.resource.data, 'photoURL', 1000)
+        && optString(request.resource.data, 'city', 120)
+        && optString(request.resource.data, 'region', 80)
+        && (!('skills' in request.resource.data) || (request.resource.data.skills is list && request.resource.data.skills.size() <= 30))
+        && (!('socialLinks' in request.resource.data) || request.resource.data.socialLinks is map);
+      allow delete: if isOwner(uid) || isAdmin();
+    }
+
+    // ─── Volunteer applications ──────────────────────────────────────────────
     match /volunteerApplications/{applicationId} {
       allow create: if true;
       allow read, update, delete: if isAdmin();
     }
 
-    // ─── Startups ─────────────────────────────────────────────────────────────
+    // ─── Support messages (contact / resource inquiries) ────────────────────
+    match /supportMessages/{messageId} {
+      allow create: if validString(request.resource.data.subject, 1, 200)
+        && validString(request.resource.data.message, 1, 4000);
+      allow read, update, delete: if isAdmin();
+    }
+
+    // ─── Startups (public directory listing) ─────────────────────────────────
+    // Approved listings are public. Pending/rejected listings are visible only to
+    // their owner and admins. Public queries must filter status == 'approved'.
     match /startups/{startupId} {
-      allow read: if true;
+      allow read: if resource.data.status == 'approved'
+        || isOwner(resource.data.ownerId)
+        || isAdmin();
+
       allow create: if isAuth()
         && validString(request.resource.data.name, 2, 100)
         && validString(request.resource.data.desc, 20, 2000)
         && request.resource.data.ownerId == request.auth.uid
         && request.resource.data.status == 'pending'
-        && validCanonicalLocation(request.resource.data);
+        && request.resource.data.recordType == 'community-submitted'
+        && request.resource.data.views == 0
+        && validCanonicalLocation(request.resource.data)
+        && validProgressSnapshot(request.resource.data)
+        && request.resource.data.keys().hasOnly([
+          'name', 'tagline', 'desc', 'stage', 'declaredStage', 'category', 'slug', 'logo', 'website',
+          'links', 'city', 'country', 'countryCode', 'regionId', 'region', 'ownerId', 'ownerName',
+          'status', 'recordType', 'views', 'teamSize', 'founders', 'team', 'helpTags', 'linkedin',
+          'progressSnapshot', 'createdAt', 'updatedAt'
+        ])
+        // The slug must be reserved for this startup in the same batch.
+        && getAfter(/databases/$(database)/documents/startupSlugs/$(request.resource.data.slug)).data.startupId == startupId
+        // A private workspace with this id must belong to the same founder.
+        && (!exists(workspacePath(startupId)) || get(workspacePath(startupId)).data.ownerUid == request.auth.uid);
+
       allow update: if locationChangeValid() && (
         isAdmin()
-        // Owner can edit content but cannot change ownerId, status, or the views counter.
-        // Validate name or description only when that field changes, preserving legacy records.
+        // Owner edits public content only. Slug, owner, moderation, trust and counters are not owner-editable.
         || (isOwner(resource.data.ownerId)
             && statusUnchanged()
             && noneChanged(['ownerId', 'views'])
+            && onlyChanged([
+              'name', 'tagline', 'desc', 'stage', 'declaredStage', 'category', 'logo', 'website', 'links',
+              'city', 'country', 'countryCode', 'regionId', 'region', 'ownerName', 'teamSize', 'founders',
+              'team', 'helpTags', 'linkedin', 'progressSnapshot', 'updatedAt'
+            ])
+            && validProgressSnapshot(request.resource.data)
             && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['name']) || validString(request.resource.data.name, 2, 100))
             && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['desc']) || validString(request.resource.data.desc, 20, 2000)))
-        // Anyone (even unauthenticated) may increment views by exactly 1
-        || (onlyChanged(['views'])
+        // Anyone may increment views by exactly 1 on an approved listing
+        || (resource.data.status == 'approved'
+            && onlyChanged(['views'])
             && request.resource.data.views is int
             && request.resource.data.views == resource.data.views + 1)
       );
       allow delete: if isOwner(resource.data.ownerId) || isAdmin();
     }
 
-    // ─── Match Profiles ───────────────────────────────────────────────────────
-    match /matchProfiles/{profileId} {
+    // ─── Slug reservations (unique public URLs) ─────────────────────────────
+    match /startupSlugs/{slug} {
       allow read: if true;
       allow create: if isAuth()
-        && request.auth.uid == request.resource.data.uid
-        && validCanonicalLocation(request.resource.data);
-      // Owner can update their profile but cannot reassign the uid field
-      allow update: if locationChangeValid()
-        && ((isOwner(resource.data.uid) && noneChanged(['uid'])) || isAdmin());
-      allow delete: if isOwner(resource.data.uid) || isAdmin();
+        && slug.matches('^[a-z0-9][a-z0-9-]{0,79}$')
+        && request.resource.data.keys().hasOnly(['startupId', 'ownerUid', 'createdAt'])
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.startupId is string;
+      allow update: if false;
+      allow delete: if isAdmin();
     }
 
-    // ─── Connection Requests ──────────────────────────────────────────────────
-    match /connections/{connId} {
-      allow read: if isAuth() && (
-        request.auth.uid == resource.data.fromUid ||
-        request.auth.uid == resource.data.toUid
-      );
+    // ─── Nominations (third-party suggestions) ───────────────────────────────
+    match /startup_nominations/{nominationId} {
       allow create: if isAuth()
-        && request.auth.uid == request.resource.data.fromUid
-        && request.resource.data.status == 'pending'
-        && request.resource.data.fromUid != request.resource.data.toUid;
-      // Only the recipient can accept/decline, and only the status field may change
-      allow update: if isAuth()
-        && request.auth.uid == resource.data.toUid
-        && onlyChanged(['status', 'updatedAt'])
-        && request.resource.data.status in ['accepted', 'declined'];
-      allow delete: if isAuth() && (
-        request.auth.uid == resource.data.fromUid ||
-        request.auth.uid == resource.data.toUid
-      ) || isAdmin();
+        && request.resource.data.status == 'pending_review'
+        && validString(request.resource.data.startupName, 2, 100);
+      allow read, update, delete: if isAdmin();
     }
 
-    // ─── B2B Demands ──────────────────────────────────────────────────────────
-    match /b2bDemands/{demandId} {
-      allow read: if true;
-      allow create: if isAuth()
-        && validString(request.resource.data.title, 5, 200)
-        && request.resource.data.ownerId == request.auth.uid
-        && request.resource.data.status == 'active';
-      // Owner can edit content but cannot change ownerId or status
-      allow update: if isAdmin()
-        || (isOwner(resource.data.ownerId) && statusUnchanged() && noneChanged(['ownerId']));
-      allow delete: if isOwner(resource.data.ownerId) || isAdmin();
-    }
-
-    // ─── B2B Solutions ─────────────────────────────────────────────────────────
-    match /b2bSolutions/{solutionId} {
-      allow read: if true;
-      allow create: if isAuth()
-        && validString(request.resource.data.title, 5, 200)
-        && request.resource.data.ownerId == request.auth.uid
-        && request.resource.data.status == 'active';
-      allow update: if isAdmin()
-        || (isOwner(resource.data.ownerId) && statusUnchanged() && noneChanged(['ownerId']));
-      allow delete: if isOwner(resource.data.ownerId) || isAdmin();
-    }
-
-    // ─── Ideas ────────────────────────────────────────────────────────────────
-    match /ideas/{ideaId} {
-      allow read: if true;
-      allow create: if isAuth()
-        && validString(request.resource.data.title, 5, 200)
-        && validString(request.resource.data.desc, 20, 2000)
-        && request.resource.data.ownerId == request.auth.uid
-        && request.resource.data.status == 'active';
-      allow update: if isAdmin()
-        // Owner can edit content but cannot touch counters or reassign ownership
-        || (isOwner(resource.data.ownerId) && statusUnchanged() && noneChanged(['ownerId', 'upvotes', 'comments']))
-        // Any authenticated user may upvote/downvote (±1 only)
-        || (isAuth() && onlyChanged(['upvotes']) && request.resource.data.upvotes is int && counterStep('upvotes'))
-        // Any authenticated user may adjust the comment counter (±1 only)
-        || (isAuth() && onlyChanged(['comments']) && request.resource.data.comments is int && counterStep('comments'));
-      allow delete: if isOwner(resource.data.ownerId) || isAdmin();
-
-      match /votes/{uid} {
-        allow read: if true;
-        allow write: if isOwner(uid);
+    // ─── Founder workspaces (private) ────────────────────────────────────────
+    // Workspace id == startup id. Owner-only. Admins may read for claim support.
+    match /startupWorkspaces/{wsId} {
+      function validWorkspace(d) {
+        return d.keys().hasOnly([
+            'ownerUid', 'draftProfile', 'guideVersion', 'lastTaskId', 'counts',
+            'shareProgress', 'lastActivityAt', 'createdAt', 'updatedAt'
+          ])
+          && d.ownerUid is string
+          && d.draftProfile is map
+          && validString(d.draftProfile.name, 1, 100)
+          && (!('declaredStage' in d.draftProfile) || validStage(d.draftProfile.declaredStage))
+          && d.guideVersion is string
+          && (!('lastTaskId' in d) || d.lastTaskId == null || d.lastTaskId in taskIds())
+          && (!('counts' in d) || d.counts is map)
+          && (!('shareProgress' in d) || d.shareProgress is bool);
       }
 
-      match /comments/{commentId} {
-        allow read: if true;
-        allow create: if isAuth()
-          && request.resource.data.authorId == request.auth.uid
+      allow read: if isAuth() && (resource.data.ownerUid == request.auth.uid || isAdmin());
+      allow create: if isAuth()
+        && request.resource.data.ownerUid == request.auth.uid
+        && validWorkspace(request.resource.data)
+        // Cannot open a workspace on someone else's listing.
+        && (!exists(/databases/$(database)/documents/startups/$(wsId))
+            || get(/databases/$(database)/documents/startups/$(wsId)).data.ownerId == request.auth.uid);
+      allow update: if isOwner(resource.data.ownerUid)
+        && request.resource.data.ownerUid == resource.data.ownerUid
+        && noneChanged(['createdAt'])
+        && validWorkspace(request.resource.data);
+      allow delete: if isOwner(resource.data.ownerUid);
+
+      match /tasks/{taskId} {
+        function validTask(d) {
+          return d.keys().hasOnly([
+              'status', 'note', 'links', 'count', 'naReason', 'confirmed', 'publicSummary',
+              'guideVersion', 'rev', 'updatedAt', 'completedAt'
+            ])
+            && d.status in ['not_started', 'in_progress', 'done', 'not_applicable']
+            && optString(d, 'note', 4000)
+            && optString(d, 'naReason', 500)
+            && optString(d, 'publicSummary', 600)
+            && (!('links' in d) || (d.links is list && d.links.size() <= 5))
+            && (!('count' in d) || d.count == null || (d.count is int && d.count >= 0 && d.count <= 100000))
+            && (!('confirmed' in d) || d.confirmed is bool)
+            && (!('rev' in d) || d.rev is int)
+            && (d.status != 'not_applicable' || validString(d.naReason, 3, 500))
+            // Compliance items never carry publishable text or links.
+            && (!(taskId in neverPublicTaskIds()) || (
+                  (!('publicSummary' in d) || d.publicSummary == null || d.publicSummary == '')
+                  && (!('links' in d) || d.links.size() == 0)));
+        }
+
+        allow read: if ownsWorkspace(wsId);
+        allow create, update: if ownsWorkspace(wsId) && taskId in taskIds() && validTask(request.resource.data);
+        allow delete: if ownsWorkspace(wsId);
+      }
+
+      match /activity/{eventId} {
+        allow read: if ownsWorkspace(wsId);
+        allow create: if ownsWorkspace(wsId)
+          && request.resource.data.keys().hasOnly(['taskId', 'from', 'to', 'at'])
+          && request.resource.data.taskId in taskIds()
+          && request.resource.data.to in ['not_started', 'in_progress', 'done', 'not_applicable'];
+        allow update, delete: if false;
+      }
+
+      // R3: update drafts stay private until submitted for review.
+      match /updates/{updateId} {
+        allow read: if ownsWorkspace(wsId);
+        allow create, update: if ownsWorkspace(wsId)
+          && request.resource.data.keys().hasOnly([
+            'type', 'body', 'tags', 'milestoneTaskId', 'state', 'requestId', 'publicId', 'reason', 'createdAt', 'updatedAt'
+          ])
+          && request.resource.data.type in ['progress', 'need_help', 'looking_for']
           && validString(request.resource.data.body, 1, 2000)
-          && request.resource.data.createdAt is timestamp;
-        allow update, delete: if isOwner(resource.data.authorId) || isAdmin();
+          && request.resource.data.state in ['draft', 'submitted', 'withdrawn']
+          && (!('tags' in request.resource.data) || (request.resource.data.tags is list && request.resource.data.tags.size() <= 5));
+        allow delete: if ownsWorkspace(wsId);
       }
     }
 
-    // ─── Blog Posts ───────────────────────────────────────────────────────────
+    // ─── Publication requests (moderation queue) ─────────────────────────────
+    // Founders submit the exact public payload; admins approve and write the public copy.
+    match /publicationRequests/{requestId} {
+      function validRequest(d) {
+        return d.keys().hasOnly([
+            'kind', 'startupId', 'ownerUid', 'payload', 'status', 'reason', 'publicId', 'createdAt', 'updatedAt', 'decidedAt', 'decidedBy'
+          ])
+          && d.kind in ['milestone', 'update', 'claim']
+          && d.startupId is string
+          && d.payload is map
+          && (d.kind != 'milestone' || (
+                d.payload.taskId in taskIds()
+                && !(d.payload.taskId in neverPublicTaskIds())
+                && validString(d.payload.summary, 1, 600)))
+          && (d.kind != 'update' || (
+                d.payload.type in ['progress', 'need_help', 'looking_for']
+                && validString(d.payload.body, 1, 2000)))
+          && (d.kind != 'claim' || validString(d.payload.reason, 10, 1000));
+      }
+
+      allow read: if isAuth() && (resource.data.ownerUid == request.auth.uid || isAdmin());
+      allow create: if isAuth()
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && validRequest(request.resource.data)
+        && (request.resource.data.kind == 'claim' || ownsWorkspace(request.resource.data.startupId));
+      allow update: if isAdmin()
+        || (isOwner(resource.data.ownerUid)
+            && resource.data.status == 'pending'
+            && onlyChanged(['status', 'updatedAt'])
+            && request.resource.data.status == 'withdrawn');
+      allow delete: if isAdmin();
+    }
+
+    // ─── Public milestones (admin-approved projections) ──────────────────────
+    match /startupMilestones/{milestoneId} {
+      allow read: if true;
+      allow create, update: if isAdmin();
+      allow delete: if isAdmin() || isOwner(resource.data.ownerUid);
+    }
+
+    // ─── Public updates feed (admin-approved projections) ────────────────────
+    match /startupUpdates/{updateId} {
+      allow read: if true;
+      allow create, update: if isAdmin();
+      allow delete: if isAdmin() || isOwner(resource.data.ownerUid);
+    }
+
+    // ─── Content reports ─────────────────────────────────────────────────────
+    match /contentReports/{reportId} {
+      allow create: if isAuth()
+        && request.resource.data.reporterUid == request.auth.uid
+        && request.resource.data.status == 'open'
+        && request.resource.data.targetType in ['update', 'milestone', 'startup']
+        && request.resource.data.targetId is string
+        && validString(request.resource.data.reason, 3, 1000);
+      allow read, update, delete: if isAdmin();
+    }
+
+    // ─── Blog posts ──────────────────────────────────────────────────────────
     match /blogPosts/{postId} {
       allow read: if resource.data.status == 'approved'
         || isOwner(resource.data.authorId)
@@ -218,13 +383,12 @@ service cloud.firestore {
         && validString(request.resource.data.title, 5, 200)
         && request.resource.data.status == 'pending'
         && request.resource.data.authorId == request.auth.uid;
-      // Author can edit content but cannot self-approve, self-feature, self-pin, or reassign authorship
       allow update: if isAdmin()
         || (isOwner(resource.data.authorId) && statusUnchanged() && noneChanged(['authorId', 'isFeatured', 'isPinnedHome']));
       allow delete: if isOwner(resource.data.authorId) || isAdmin();
     }
 
-    // ─── Events ───────────────────────────────────────────────────────────────
+    // ─── Events ──────────────────────────────────────────────────────────────
     match /events/{eventId} {
       allow read: if true;
       allow create: if isAuth()
@@ -235,7 +399,6 @@ service cloud.firestore {
         && safeAnnouncementDefaults(request.resource.data);
       allow update: if locationChangeValid() && (
         isAdmin()
-        // Organizer can edit content but cannot change moderation, announcement, or RSVP fields
         || (isOwner(resource.data.organizerId) && statusUnchanged() && noneChanged([
           'organizerId',
           'rsvpCount',
@@ -244,44 +407,37 @@ service cloud.firestore {
           'announcementEndTs',
           'announcementPriority'
         ]))
-        // Any authenticated user may RSVP / un-RSVP (±1 only)
         || (isAuth() && onlyChanged(['rsvpCount']) && request.resource.data.rsvpCount is int && counterStep('rsvpCount'))
       );
       allow delete: if isOwner(resource.data.organizerId) || isAdmin();
 
       match /rsvps/{uid} {
-        allow read: if true;
+        allow read: if isOwner(uid) || isAdmin();
         allow write: if isOwner(uid);
       }
     }
 
-    // ─── Knowledge Resources ──────────────────────────────────────────────────
+    // ─── Editorial / reference data (admin-managed) ──────────────────────────
     match /knowledgeResources/{resourceId} {
       allow read: if true;
       allow write: if isAdmin();
     }
-
-    // ─── FAQs ─────────────────────────────────────────────────────────────────
     match /faqs/{faqId} {
       allow read: if true;
       allow write: if isAdmin();
     }
-
-    // ─── Ecosystem Orgs ───────────────────────────────────────────────────────
     match /ecosystemOrgs/{orgId} {
       allow read: if true;
       allow create: if isAdmin() && validCanonicalLocation(request.resource.data);
       allow update: if isAdmin() && locationChangeValid();
       allow delete: if isAdmin();
     }
-
-    // ─── Idea Resources ───────────────────────────────────────────────────────
-    match /ideaResources/{resourceId} {
+    match /siteConfig/{docId} {
       allow read: if true;
       allow write: if isAdmin();
     }
 
-    // ─── Notifications ────────────────────────────────────────────────────────
+    // ─── Notifications ───────────────────────────────────────────────────────
     match /notifications/{notifId} {
       allow read: if isAuth() && request.auth.uid == resource.data.toUid;
       allow create: if isAuth()
@@ -289,8 +445,9 @@ service cloud.firestore {
         && validString(request.resource.data.toUid, 1, 128)
         && request.resource.data.toUid != request.auth.uid
         && validString(request.resource.data.type, 1, 64)
-        && request.resource.data.createdAt is timestamp;
-      // Recipient may only mark notification as read; cannot alter sender or type
+        && request.resource.data.createdAt is timestamp
+        // Only admins send notifications now (moderation decisions).
+        && isAdmin();
       allow update: if isAuth()
         && request.auth.uid == resource.data.toUid
         && onlyChanged(['read', 'readAt'])
@@ -298,10 +455,35 @@ service cloud.firestore {
       allow delete: if isAuth() && request.auth.uid == resource.data.toUid;
     }
 
-    // ─── Site Config ─────────────────────────────────────────────────────────
-    match /siteConfig/{docId} {
-      allow read: if true;
-      allow write: if isAdmin();
+    // ─── Retired modules (Ideas, Match, B2B) ─────────────────────────────────
+    // Data is kept for export/audit. No new writes; owners may delete their own records.
+    match /matchProfiles/{profileId} {
+      allow read: if isAdmin() || isOwner(resource.data.uid);
+      allow delete: if isOwner(resource.data.uid) || isAdmin();
+    }
+    match /connections/{connId} {
+      allow read: if isAdmin() || (isAuth() && (
+        request.auth.uid == resource.data.fromUid || request.auth.uid == resource.data.toUid));
+      allow delete: if isAdmin() || (isAuth() && (
+        request.auth.uid == resource.data.fromUid || request.auth.uid == resource.data.toUid));
+    }
+    match /b2bDemands/{demandId} {
+      allow read: if isAdmin() || isOwner(resource.data.ownerId);
+      allow delete: if isOwner(resource.data.ownerId) || isAdmin();
+    }
+    match /b2bSolutions/{solutionId} {
+      allow read: if isAdmin() || isOwner(resource.data.ownerId);
+      allow delete: if isOwner(resource.data.ownerId) || isAdmin();
+    }
+    match /ideas/{ideaId} {
+      allow read: if isAdmin() || isOwner(resource.data.ownerId);
+      allow delete: if isOwner(resource.data.ownerId) || isAdmin();
+      match /{sub=**} {
+        allow read, delete: if isAdmin();
+      }
+    }
+    match /ideaResources/{resourceId} {
+      allow read, write: if isAdmin();
     }
   }
 }

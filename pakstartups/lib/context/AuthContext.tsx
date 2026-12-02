@@ -14,6 +14,7 @@ import { onAuthStateChanged, type User } from "firebase/auth";
 import { doc, onSnapshot } from "firebase/firestore";
 import { auth, db } from "@/lib/firebase/config";
 import type { CanonicalLocation, RegionId } from "@/lib/location";
+import { syncPublicProfile, toPublicProfile } from "@/lib/services/publicProfiles";
 
 export type UserProfile = {
   uid: string;
@@ -30,15 +31,11 @@ export type UserProfile = {
   skills: string[];
   interests?: string[];
   socialLinks: Record<string, string>;
-  savedMatchProfileIds?: string[];
   savedStartupIds?: string[];
   savedOrganizationIds?: string[];
-  savedB2BIds?: string[];
   savedEventIds?: string[];
-  savedIdeaIds?: string[];
   notificationPrefs?: Record<string, boolean>;
   privacyPrefs?: Record<string, string>;
-  views?: number;
 };
 
 type AuthContextType = {
@@ -60,6 +57,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let unsubSnapshot: (() => void) | null = null;
+    let lastSynced = "";
 
     const unsubAuth = onAuthStateChanged(auth, (firebaseUser) => {
       setUser(firebaseUser);
@@ -74,7 +72,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           doc(db, "users", firebaseUser.uid),
           (docSnap) => {
             if (docSnap.exists()) {
-              setProfile({ uid: firebaseUser.uid, ...docSnap.data() } as UserProfile);
+              const next = { uid: firebaseUser.uid, ...docSnap.data() } as UserProfile;
+              setProfile(next);
+              // Keep the public projection in step with the private profile.
+              const key = JSON.stringify([toPublicProfile(next), next.privacyPrefs?.profileVisibility]);
+              if (key !== lastSynced) {
+                lastSynced = key;
+                syncPublicProfile(next).catch((err) =>
+                  console.error("[AuthContext] Failed to sync public profile:", err)
+                );
+              }
             }
             setLoading(false);
           },

@@ -18,13 +18,9 @@ const googleProvider = new GoogleAuthProvider();
 
 // ─── Email / Password ─────────────────────────────────────────────────────────
 
-export async function registerWithEmail(
-  email: string,
-  password: string,
-  fullName: string
-) {
+export async function registerWithEmail(email: string, password: string, fullName: string) {
   const cred = await createUserWithEmailAndPassword(auth, email, password);
-  await createUserProfile(cred.user, { fullName });
+  await ensureUserProfile(cred.user, { fullName });
   return cred.user;
 }
 
@@ -37,12 +33,8 @@ export async function loginWithEmail(email: string, password: string) {
 
 export async function loginWithGoogle() {
   const cred = await signInWithPopup(auth, googleProvider);
-  const isNew = cred.operationType === "signIn";
-  if (isNew) {
-    await createUserProfile(cred.user, {
-      fullName: cred.user.displayName ?? "",
-    });
-  }
+  // ensureUserProfile only creates the document when it doesn't exist yet.
+  await ensureUserProfile(cred.user, { fullName: cred.user.displayName ?? "" });
   return cred.user;
 }
 
@@ -52,46 +44,39 @@ export async function logout() {
   await signOut(auth);
 }
 
-// ─── Auth state listener ──────────────────────────────────────────────────────
-
 export function onAuth(callback: (user: User | null) => void) {
   return onAuthStateChanged(auth, callback);
 }
 
 // ─── User Profile ─────────────────────────────────────────────────────────────
 
-async function createUserProfile(user: User, extra: { fullName: string }) {
+async function ensureUserProfile(user: User, extra: { fullName: string }) {
   const ref = doc(db, "users", user.uid);
   const snap = await getDoc(ref);
-  if (!snap.exists()) {
-    await setDoc(ref, {
-      uid: user.uid,
-      email: user.email,
-      fullName: extra.fullName,
-      photoURL: user.photoURL ?? null,
-      role: "founder",
-      ...createCanonicalLocation({ regionId: "other-unknown" }),
-      bio: "",
-      skills: [],
-      socialLinks: {},
-      savedMatchProfileIds: [],
-      savedStartupIds: [],
-      savedOrganizationIds: [],
-      savedB2BIds: [],
-      savedEventIds: [],
-      savedIdeaIds: [],
-      notificationPrefs: {
-        email: true,
-        matches: true,
-        b2b: true,
-        events: true,
-      },
-      privacyPrefs: {
-        profileVisibility: "Public",
-        emailVisibility: "Hidden",
-      },
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp(),
-    });
-  }
+  if (snap.exists()) return;
+  await setDoc(ref, {
+    uid: user.uid,
+    email: user.email,
+    fullName: extra.fullName,
+    photoURL: user.photoURL ?? null,
+    role: "founder",
+    ...createCanonicalLocation({ regionId: "other-unknown" }),
+    bio: "",
+    skills: [],
+    socialLinks: {},
+    savedStartupIds: [],
+    savedOrganizationIds: [],
+    savedEventIds: [],
+    notificationPrefs: {
+      email: true,
+      events: true,
+      updates: true,
+    },
+    privacyPrefs: {
+      profileVisibility: "Public",
+      emailVisibility: "Hidden",
+    },
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  });
 }

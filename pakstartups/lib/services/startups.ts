@@ -1,7 +1,10 @@
 // lib/services/startups.ts
+// Public directory listings. Public reads always filter status == "approved"
+// (firestore.rules only lets owners and admins read pending/rejected listings).
 import {
-  collection, doc, getDocs, addDoc, updateDoc,
-  query, where, orderBy, limit, serverTimestamp, increment,
+  collection, doc, getDoc, getDocs, addDoc, updateDoc,
+  query, where, orderBy, limit, startAfter, serverTimestamp, increment,
+  type QueryDocumentSnapshot, type DocumentData, type QueryConstraint, type QuerySnapshot,
 } from "firebase/firestore";
 import { db } from "@/lib/firebase/config";
 import {
@@ -20,14 +23,23 @@ export const STARTUP_RECORD_TYPES = [
 
 export type StartupRecordType = (typeof STARTUP_RECORD_TYPES)[number];
 
+export type ProgressSnapshot = {
+  done: number;
+  applicable: number;
+  guideVersion: string;
+};
+
+export type TeamMember = { name: string; role: string };
+
 export type Startup = {
   id?: string;
   name: string;
+  tagline?: string;
   desc: string;
-  stage: "Idea" | "MVP" | "Growth" | "Scaling";
-  /** Preserved for existing detail pages and future city-level discovery. */
+  /** Self-declared stage. Legacy listings may hold MVP / Growth / Scaling. */
+  stage: string;
+  declaredStage?: string;
   city: string;
-  /** Canonical region fields. Optional while historical records are migrated. */
   country?: CanonicalLocation["country"];
   countryCode?: CanonicalLocation["countryCode"];
   regionId?: RegionId;
@@ -36,18 +48,28 @@ export type Startup = {
   slug: string;
   logo: string;
   website?: string;
+  linkedin?: string;
+  links?: string[];
   ownerId: string;
   ownerName: string;
   status: "pending" | "approved" | "rejected";
-  /** Origin/trust classification. Missing values are treated as legacy records. */
   recordType?: StartupRecordType;
-  /** Compatibility flag for fixtures created before recordType was introduced. */
   isDemo?: boolean;
   views: number;
+  teamSize?: string;
+  founders?: string[];
+  /** Named team members, only those who agreed to be listed. */
+  team?: TeamMember[];
+  helpTags?: string[];
+  progressSnapshot?: ProgressSnapshot | null;
+  lastPublicActivityAt?: unknown;
   createdAt?: unknown;
+  updatedAt?: unknown;
 };
 
 const COL = "startups";
+const PAGE_SIZE = 100;
+const MAX_PAGES = 30; // hard ceiling: 3,000 listings per request
 
 const PUBLIC_RECORD_TYPES = new Set<StartupRecordType>([
   "verified",
@@ -57,30 +79,9 @@ const PUBLIC_RECORD_TYPES = new Set<StartupRecordType>([
 ]);
 
 type StartupDocument = Omit<Startup, "id">;
-export type StartupSubmission = {
-  name: string;
-  tagline: string;
-  desc: string;
-  category: string;
-  stage: string;
-  teamSize?: string;
-  founders?: string[];
-  linkedin?: string;
-  website?: string;
-  city?: string;
-  regionId: RegionId;
-  slug?: string;
-  logo?: string;
-  ownerId: string;
-  ownerName: string;
-};
 
-function hydrateStartup(id: string, data: StartupDocument): Startup {
-  const canonical = createCanonicalLocation({
-    regionId: data.regionId,
-    city: data.city,
-  });
-
+export function hydrateStartup(id: string, data: StartupDocument): Startup {
+  const canonical = createCanonicalLocation({ regionId: data.regionId, city: data.city });
   return {
     id,
     ...data,
@@ -93,71 +94,81 @@ function hydrateStartup(id: string, data: StartupDocument): Startup {
 
 function isPublicDirectoryRecord(startup: Startup): boolean {
   if (startup.isDemo || startup.recordType === "testimonial-demo") return false;
-
-  // Historical records predate origin metadata. Keep them visible until an
-  // authorized production audit classifies them, rather than silently hiding
-  // legitimate approved listings.
+  // Historical records predate origin metadata; keep them visible until audited.
   return startup.recordType === undefined || PUBLIC_RECORD_TYPES.has(startup.recordType);
 }
 
-export async function getStartups(cat?: string, regionId?: RegionId): Promise<Startup[]> {
-  let q = query(
-    collection(db, COL),
-    where("status", "==", "approved"),
-    orderBy("createdAt", "desc"),
-    limit(50)
-  );
-  if (cat && cat !== "All") {
-    q = query(
-      collection(db, COL),
+/** Every approved, public listing, newest first. Pages through the whole collection. */
+export async function getApprovedStartups(): Promise<Startup[]> {
+  const out: Startup[] = [];
+  let cursor: QueryDocumentSnapshot<DocumentData> | null = null;
+  for (let page = 0; page < MAX_PAGES; page++) {
+    const constraints: QueryConstraint[] = [
       where("status", "==", "approved"),
-      where("category", "==", cat),
       orderBy("createdAt", "desc"),
-      limit(50)
-    );
+      ...(cursor ? [startAfter(cursor)] : []),
+      limit(PAGE_SIZE),
+    ];
+    const snaps: QuerySnapshot<DocumentData> = await getDocs(query(collection(db, COL), ...constraints));
+    for (const d of snaps.docs) out.push(hydrateStartup(d.id, d.data() as StartupDocument));
+    if (snaps.docs.length < PAGE_SIZE) break;
+    cursor = snaps.docs[snaps.docs.length - 1];
   }
-  const snaps = await getDocs(q);
-  const startups = snaps.docs
-    .map((d) => hydrateStartup(d.id, d.data() as StartupDocument))
-    .filter(isPublicDirectoryRecord);
-
-  // Filter after hydration until the migration is complete so legacy city-only
-  // records remain discoverable without requiring a temporary composite index.
-  return regionId ? startups.filter((startup) => startup.regionId === regionId) : startups;
+  return out.filter(isPublicDirectoryRecord);
 }
 
+/** A few recent approved listings, for the home page. */
+export async function getRecentStartups(count = 6): Promise<Startup[]> {
+  const snaps = await getDocs(
+    query(collection(db, COL), where("status", "==", "approved"), orderBy("createdAt", "desc"), limit(count * 2))
+  );
+  return snaps.docs
+    .map((d) => hydrateStartup(d.id, d.data() as StartupDocument))
+    .filter(isPublicDirectoryRecord)
+    .slice(0, count);
+}
+
+/** Public profile lookup. Only approved listings resolve. */
 export async function getStartupBySlug(slug: string): Promise<Startup | null> {
-  const q = query(collection(db, COL), where("slug", "==", slug), limit(1));
-  const snaps = await getDocs(q);
+  const snaps = await getDocs(
+    query(collection(db, COL), where("slug", "==", slug), where("status", "==", "approved"), limit(1))
+  );
   if (snaps.empty) return null;
   const d = snaps.docs[0];
-  return hydrateStartup(d.id, d.data() as StartupDocument);
+  const startup = hydrateStartup(d.id, d.data() as StartupDocument);
+  return isPublicDirectoryRecord(startup) ? startup : null;
 }
 
-export async function submitStartup(data: StartupSubmission) {
-  const location = createCanonicalLocation({
-    regionId: data.regionId,
-    city: data.city,
-  });
+/** Owner/admin lookup by id (includes pending listings the caller may read). */
+export async function getStartupById(id: string): Promise<Startup | null> {
+  try {
+    const snap = await getDoc(doc(db, COL, id));
+    return snap.exists() ? hydrateStartup(snap.id, snap.data() as StartupDocument) : null;
+  } catch {
+    return null;
+  }
+}
 
-  const slug = data.slug || data.name.toLowerCase().replace(/\s+/g, "-").replace(/[^a-z0-9-]/g, "");
+/** Listings owned by a user, any status. */
+export async function getStartupsByOwner(uid: string): Promise<Startup[]> {
+  const snaps = await getDocs(query(collection(db, COL), where("ownerId", "==", uid), limit(50)));
+  return snaps.docs.map((d) => hydrateStartup(d.id, d.data() as StartupDocument));
+}
 
-  return addDoc(collection(db, COL), {
-    ...data,
-    ...location,
-    slug,
-    logo: data.logo || "",
-    recordType: "community-submitted" satisfies StartupRecordType,
-    isDemo: false,
-    status: "pending",
-    views: 0,
-    createdAt: serverTimestamp(),
-    updatedAt: serverTimestamp(),
-  });
+/** Approved listings owned by a user, for their public profile. */
+export async function getApprovedStartupsByOwner(uid: string): Promise<Startup[]> {
+  const snaps = await getDocs(
+    query(collection(db, COL), where("ownerId", "==", uid), where("status", "==", "approved"), limit(20))
+  );
+  return snaps.docs.map((d) => hydrateStartup(d.id, d.data() as StartupDocument)).filter(isPublicDirectoryRecord);
 }
 
 export async function incrementStartupViews(id: string) {
   await updateDoc(doc(db, COL, id), { views: increment(1) });
+}
+
+export function stageLabel(startup: Pick<Startup, "stage" | "declaredStage">): string {
+  return startup.declaredStage || startup.stage || "";
 }
 
 export type StartupNomination = {
