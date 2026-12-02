@@ -3,7 +3,7 @@ import Link from "next/link";
 import { getApprovedStartups, stageLabel, type Startup } from "@/lib/services/startups";
 import { REGIONS } from "@/lib/location";
 import { DECLARED_STAGES, HELP_TAGS, mapLegacyStage } from "@/lib/journey/tasks";
-import { SECTORS } from "@/components/journey/ProfileFields";
+import { SECTORS } from "@/lib/sectors";
 import { StartupCard } from "@/components/journey/StartupCard";
 import { PageHeader, Container } from "@/components/ui/PageHeader";
 import { LinkButton, buttonClasses } from "@/components/ui/Button";

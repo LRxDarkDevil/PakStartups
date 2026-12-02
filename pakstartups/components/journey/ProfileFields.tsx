@@ -4,13 +4,13 @@ import { useState } from "react";
 import { Plus, X } from "lucide-react";
 import { REGIONS } from "@/lib/location";
 import { DECLARED_STAGES, HELP_TAGS } from "@/lib/journey/tasks";
-import { DEFAULT_SITE_FILTERS } from "@/lib/services/siteConfig";
 import type { TeamMember } from "@/lib/services/startups";
 import { Field, Input, Select } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
 
-export const SECTORS = [...DEFAULT_SITE_FILTERS.categories, "Other"];
+export { SECTORS } from "@/lib/sectors";
+import { SECTORS } from "@/lib/sectors";
 
 export const STAGE_HELP: Record<string, string> = {
   Idea: "You have a problem in mind and haven't built anything yet.",
