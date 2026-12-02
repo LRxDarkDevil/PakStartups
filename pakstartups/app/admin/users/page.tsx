@@ -32,20 +32,13 @@ function UserManagementContent() {
   const searchParams = useSearchParams();
   const [users, setUsers] = useState<PlatformUserDetail[]>([]);
   const [loading, setLoading] = useState(true);
-  const [search, setSearch] = useState("");
+  // The admin search box links here with ?search=; start from it.
+  const [search, setSearch] = useState(() => searchParams.get("search") || "");
   const [updating, setUpdating] = useState<Set<string>>(new Set());
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
   const [selectedUser, setSelectedUser] = useState<PlatformUserDetail | null>(null);
 
   useEffect(() => {
-    const queryParam = searchParams.get("search") || "";
-    if (queryParam) {
-      setSearch(queryParam);
-    }
-  }, [searchParams]);
-
-  useEffect(() => {
-    setLoading(true);
     const q = query(collection(db, "users"), orderBy("createdAt", "desc"), limit(50));
     const unsub = onSnapshot(q, (snap) => {
       setUsers(snap.docs.map((d) => ({ id: d.id, ...d.data() }) as PlatformUserDetail));

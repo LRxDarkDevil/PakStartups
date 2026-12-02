@@ -47,26 +47,27 @@ export default function EventAnnouncementAdminPage() {
   const [savingId, setSavingId] = useState<string | null>(null);
   const [message, setMessage] = useState("");
 
-  const loadEvents = useCallback(async () => {
-    setLoading(true);
-    try {
-      const upcoming = await getUpcomingEvents();
-      setEvents(upcoming);
-      setForms(
-        Object.fromEntries(
-          upcoming
-            .filter((event): event is EventItem & { id: string } =>
-              Boolean(event.id),
-            )
-            .map((event) => [event.id, eventToForm(event)]),
-        ),
-      );
-    } catch {
-      setMessage("Upcoming events could not be loaded.");
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const loadEvents = useCallback(
+    () =>
+      getUpcomingEvents().then(
+        (upcoming) => {
+          setEvents(upcoming);
+          setForms(
+            Object.fromEntries(
+              upcoming
+                .filter((event): event is EventItem & { id: string } => Boolean(event.id))
+                .map((event) => [event.id, eventToForm(event)]),
+            ),
+          );
+          setLoading(false);
+        },
+        () => {
+          setMessage("Upcoming events could not be loaded.");
+          setLoading(false);
+        },
+      ),
+    [],
+  );
 
   useEffect(() => {
     void loadEvents();

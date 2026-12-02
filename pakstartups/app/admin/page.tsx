@@ -25,7 +25,6 @@ export default function AdminDashboardPage() {
   const [selectedStartup, setSelectedStartup] = useState<StartupDetail | null>(null);
 
   useEffect(() => {
-    setLoading(true);
     // Real-time listener for pending startups
     const q = query(
       collection(db, "startups"),

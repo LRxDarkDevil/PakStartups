@@ -86,14 +86,16 @@ export async function deleteDocument(collectionName: string, id: string) {
 
 export const Collections = {
   USERS: "users",
+  PUBLIC_PROFILES: "publicProfiles",
   STARTUPS: "startups",
-  MATCH_PROFILES: "matchProfiles",
-  B2B_DEMANDS: "b2bDemands",
-  B2B_SOLUTIONS: "b2bSolutions",
+  STARTUP_SLUGS: "startupSlugs",
+  STARTUP_WORKSPACES: "startupWorkspaces",
+  PUBLICATION_REQUESTS: "publicationRequests",
+  STARTUP_MILESTONES: "startupMilestones",
+  STARTUP_UPDATES: "startupUpdates",
+  CONTENT_REPORTS: "contentReports",
   KNOWLEDGE_RESOURCES: "knowledgeResources",
   EVENTS: "events",
-  IDEAS: "ideas",
   BLOG_POSTS: "blogPosts",
   NOTIFICATIONS: "notifications",
-  CONNECTIONS: "connections",
 } as const;

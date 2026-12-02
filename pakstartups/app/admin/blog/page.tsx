@@ -33,15 +33,14 @@ export default function AdminBlogPage() {
   const homePinCount = useMemo(() => posts.filter((p) => p.isPinnedHome).length, [posts]);
 
   useEffect(() => {
-    setLoading(true);
     const q = tab === "all"
       ? query(collection(db, "blogPosts"), limit(50))
       : query(collection(db, "blogPosts"), where("status", "==", tab), limit(50));
     const unsub = onSnapshot(q, (snap) => {
       const all = snap.docs.map((d) => ({ id: d.id, ...d.data() }) as BlogPost);
       all.sort((a, b) => {
-        const aMs = (a.createdAt as any)?.toMillis?.() ?? 0;
-        const bMs = (b.createdAt as any)?.toMillis?.() ?? 0;
+        const aMs = (a.createdAt as { toMillis?: () => number } | undefined)?.toMillis?.() ?? 0;
+        const bMs = (b.createdAt as { toMillis?: () => number } | undefined)?.toMillis?.() ?? 0;
         return bMs - aMs;
       });
       setPosts(all);
@@ -114,7 +113,7 @@ export default function AdminBlogPage() {
         {(["pending", "approved", "all"] as const).map((t) => (
           <button
             key={t}
-            onClick={() => setTab(t)}
+            onClick={() => { setLoading(true); setTab(t); }}
             className={`pb-3 text-sm font-bold capitalize transition-colors ${tab === t ? "text-emerald border-b-2 border-emerald" : "text-ink-soft hover:text-emerald"}`}
           >
             {t === "all" ? "All Posts" : t === "pending" ? "Pending Review" : "Approved"}

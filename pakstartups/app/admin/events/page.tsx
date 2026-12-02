@@ -152,7 +152,6 @@ export default function AdminEventsPage() {
   const [message, setMessage] = useState("");
 
   useEffect(() => {
-    setLoading(true);
     const eventsQuery = tab === "all"
       ? query(collection(db, "events"), limit(50))
       : query(collection(db, "events"), where("status", "==", tab), limit(50));
@@ -382,7 +381,7 @@ export default function AdminEventsPage() {
 
       <div className="flex gap-4 overflow-x-auto border-b border-line" role="tablist" aria-label="Event status filters">
         {(["pending", "approved", "all"] as const).map((statusTab) => (
-          <button key={statusTab} type="button" role="tab" aria-selected={tab === statusTab} onClick={() => setTab(statusTab)} className={`min-h-11 whitespace-nowrap border-b-2 px-1 pb-3 text-sm font-bold capitalize transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-mint motion-reduce:transition-none ${tab === statusTab ? "border-emerald text-emerald" : "border-transparent text-ink-soft hover:text-emerald"}`}>{statusTab === "all" ? "All events" : statusTab === "pending" ? "Pending review" : "Approved"}</button>
+          <button key={statusTab} type="button" role="tab" aria-selected={tab === statusTab} onClick={() => { setLoading(true); setTab(statusTab); }} className={`min-h-11 whitespace-nowrap border-b-2 px-1 pb-3 text-sm font-bold capitalize transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-mint motion-reduce:transition-none ${tab === statusTab ? "border-emerald text-emerald" : "border-transparent text-ink-soft hover:text-emerald"}`}>{statusTab === "all" ? "All events" : statusTab === "pending" ? "Pending review" : "Approved"}</button>
         ))}
       </div>
 

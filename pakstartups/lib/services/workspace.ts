@@ -242,7 +242,7 @@ export async function refreshSnapshotIfShared(ws: Workspace, tasks: TaskMap, lis
   });
 }
 
-async function reserveSlug(base: string, startupId: string, uid: string): Promise<{ slug: string; isNew: boolean }> {
+async function reserveSlug(base: string, startupId: string): Promise<{ slug: string; isNew: boolean }> {
   const root = base || "startup";
   for (let i = 0; i < 20; i++) {
     const candidate = i === 0 ? root : `${root.slice(0, 76)}-${i + 1}`;
@@ -270,7 +270,7 @@ export type ListingInput = {
 
 /** Submit the public listing for review. Creates startups/{wsId} as pending. */
 export async function publishListing(ws: Workspace, uid: string, input: ListingInput, shareSnapshot: TaskMap | null) {
-  const { slug, isNew } = await reserveSlug(slugify(input.name), ws.id, uid);
+  const { slug, isNew } = await reserveSlug(slugify(input.name), ws.id);
   const batch = writeBatch(db);
   if (isNew) {
     batch.set(doc(db, "startupSlugs", slug), { startupId: ws.id, ownerUid: uid, createdAt: serverTimestamp() });

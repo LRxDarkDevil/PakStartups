@@ -27,8 +27,8 @@ const COL = "blogPosts";
 
 function sortByDate(posts: BlogPost[]): BlogPost[] {
   return [...posts].sort((a, b) => {
-    const aMs = (a.createdAt as any)?.toMillis?.() ?? 0;
-    const bMs = (b.createdAt as any)?.toMillis?.() ?? 0;
+    const aMs = (a.createdAt as { toMillis?: () => number } | undefined)?.toMillis?.() ?? 0;
+    const bMs = (b.createdAt as { toMillis?: () => number } | undefined)?.toMillis?.() ?? 0;
     return bMs - aMs;
   });
 }

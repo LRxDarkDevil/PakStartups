@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Legacy one-off CommonJS script used to pull images from the original design export.
+    "fetchImages.js",
   ]),
 ]);
 

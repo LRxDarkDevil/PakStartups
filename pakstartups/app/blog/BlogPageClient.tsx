@@ -33,7 +33,6 @@ export default function BlogPageClient() {
   const [visibleCount, setVisibleCount] = useState(6);
 
   useEffect(() => {
-    setLoading(true);
     (async () => {
       try {
         const [feat, data] = await Promise.all([
@@ -81,7 +80,7 @@ export default function BlogPageClient() {
             {TABS.map((tab) => (
               <button
                 key={tab}
-                onClick={() => setActiveTab(tab)}
+                onClick={() => { setLoading(true); setActiveTab(tab); }}
                 className={`py-4 text-sm whitespace-nowrap transition-colors ${activeTab === tab ? "text-emerald font-bold border-b-2 border-emerald" : "text-ink-soft hover:text-emerald"}`}
               >
                 {tab}
