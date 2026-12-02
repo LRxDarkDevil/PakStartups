@@ -1,251 +1,400 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
+import type { User } from "firebase/auth";
+import { ArrowRight, Clock } from "lucide-react";
+import { RequireAuth } from "@/components/journey/RequireAuth";
+import { Container } from "@/components/ui/PageHeader";
+import { Button, LinkButton } from "@/components/ui/Button";
+import { Badge, StatusBadge } from "@/components/ui/Badge";
+import { EmptyState, ErrorState, PageLoading } from "@/components/ui/States";
+import { StageNumber, StageProgress } from "@/components/journey/StageProgress";
 import { useAuth } from "@/lib/context/AuthContext";
-import { query, collection, where, getDocs, orderBy, limit } from "firebase/firestore";
-import { db } from "@/lib/firebase/config";
-import { getAcceptedConnections } from "@/lib/services/match";
+import { STAGES, TASK_IDS, getTask, stageOfTask } from "@/lib/journey/tasks";
+import { computeProgress, nextAction, stageProgress, type TaskMap } from "@/lib/journey/progress";
+import { getStartupsByOwner, type Startup } from "@/lib/services/startups";
+import {
+  getRecentActivity,
+  getTasks,
+  listMyRequests,
+  listMyWorkspaces,
+  openWorkspaceForStartup,
+  toMillis,
+  type ActivityEntry,
+  type PublicationRequest,
+  type Workspace,
+} from "@/lib/services/workspace";
 
-const quickLinks = [
-  { label: "Edit Profile", icon: "edit", href: "/settings" },
-  { label: "Submit Startup", icon: "add_business", href: "/startups/submit" },
-  { label: "Browse Matches", icon: "handshake", href: "/match" },
-  { label: "Post B2B Demand", icon: "storefront", href: "/b2b" },
-  { label: "Submit Idea", icon: "lightbulb", href: "/ideas" },
-  { label: "Volunteer", icon: "volunteer_activism", href: "/volunteer" },
-];
+const WEEK = 7 * 24 * 60 * 60 * 1000;
 
-type MyStartup = { id: string; name: string; stage: string; city: string; category: string; slug: string; status?: "pending" | "approved" | "rejected" };
-
-export default function DashboardPage() {
-  const { user, profile, loading } = useAuth();
+function Dashboard({ user }: { user: User }) {
   const router = useRouter();
-  const [myStartups, setMyStartups] = useState<MyStartup[]>([]);
-  const [myIdeas, setMyIdeas] = useState<number>(0);
-  const [connections, setConnections] = useState<number>(0);
-  const [loadingStats, setLoadingStats] = useState(true);
+  const params = useSearchParams();
+  const { profile } = useAuth();
+  const wantedTask = params.get("task");
+  const wantedWs = params.get("ws");
 
-  // Redirect to login if not authenticated
+  const [workspaces, setWorkspaces] = useState<Workspace[] | null>(null);
+  const [unlinked, setUnlinked] = useState<Startup[]>([]);
+  const [listings, setListings] = useState<Record<string, Startup>>({});
+  const [requests, setRequests] = useState<PublicationRequest[]>([]);
+  const [error, setError] = useState<string | null>(null);
+  const [opening, setOpening] = useState<string | null>(null);
+
+  const load = useCallback(
+    () =>
+      Promise.all([listMyWorkspaces(user.uid), getStartupsByOwner(user.uid), listMyRequests(user.uid)]).then(
+        ([ws, owned, reqs]) => {
+          setError(null);
+          const wsIds = new Set(ws.map((w) => w.id));
+          setWorkspaces(ws);
+          setUnlinked(owned.filter((s) => s.id && !wsIds.has(s.id)));
+          setListings(Object.fromEntries(owned.filter((s) => s.id).map((s) => [s.id as string, s])));
+          setRequests(reqs);
+        },
+        (err) => {
+          console.error(err);
+          setError("We couldn't load your workspace.");
+        }
+      ),
+    [user.uid]
+  );
+
   useEffect(() => {
-    if (!loading && !user) router.replace("/auth/login");
-  }, [user, loading, router]);
+    void load();
+  }, [load]);
 
-  // Load user-specific stats from Firestore
+  // Deep link from the public guide: /dashboard?task=1.3
   useEffect(() => {
-    if (!user) return;
-    setLoadingStats(true);
-    Promise.all([
-      // My startups
-      getDocs(query(collection(db, "startups"), where("ownerId", "==", user.uid), limit(5))),
-      // My ideas
-      getDocs(query(collection(db, "ideas"), where("ownerId", "==", user.uid))),
-      // My accepted connections (both directions)
-      getAcceptedConnections(user.uid),
-    ]).then(([startupsSnap, ideasSnap, acceptedConns]) => {
-      setMyStartups(startupsSnap.docs.map((d) => ({ id: d.id, ...d.data() }) as MyStartup));
-      setMyIdeas(ideasSnap.size);
-      setConnections(acceptedConns.length);
-    }).catch(console.error).finally(() => setLoadingStats(false));
-  }, [user]);
+    if (!wantedTask || workspaces === null || !TASK_IDS.includes(wantedTask)) return;
+    if (workspaces.length > 0) router.replace(`/dashboard/startups/${workspaces[0].id}/tasks/${wantedTask}`);
+    else if (unlinked.length === 0) router.replace(`/startups/submit?task=${wantedTask}`);
+  }, [wantedTask, workspaces, unlinked.length, router]);
 
-  if (loading) {
+  const current = useMemo(() => {
+    if (!workspaces?.length) return null;
+    return workspaces.find((w) => w.id === wantedWs) ?? workspaces[0];
+  }, [workspaces, wantedWs]);
+
+  const openLegacy = async (s: Startup) => {
+    setOpening(s.id ?? null);
+    try {
+      const id = await openWorkspaceForStartup(s, user.uid);
+      router.push(`/dashboard/startups/${id}`);
+    } catch {
+      setError("We couldn't open a workspace for that listing. Try again in a moment.");
+      setOpening(null);
+    }
+  };
+
+  if (error && workspaces === null) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <span className="inline-block w-8 h-8 border-4 border-[#0f5238]/20 border-t-[#0f5238] rounded-full animate-spin" />
-      </div>
+      <Container className="py-12">
+        <ErrorState message={error} onRetry={load} />
+      </Container>
     );
   }
-  if (!user || !profile) return null;
+  if (workspaces === null) return <PageLoading label="Loading your workspace" />;
 
-  const displayName = profile.fullName || user.displayName || user.email || "Founder";
-  const firstName = displayName.split(" ")[0];
-
-  // Calculate profile completeness
-  const checks = [
-    { ok: !!(profile.photoURL), label: "Profile photo" },
-    { ok: !!(profile.bio), label: "Bio added" },
-    { ok: profile.skills?.length > 0, label: "Skills & interests" },
-    { ok: Object.keys(profile.socialLinks ?? {}).length > 0, label: "Social accounts" },
-    { ok: myStartups.length > 0, label: "Startup linked" },
-  ];
-  const completeness = Math.round((checks.filter((c) => c.ok).length / checks.length) * 100);
-
-  const dashboardStats = [
-    { label: "Profile Views", value: String(profile.views ?? 42), icon: "visibility", href: "/settings" },
-    { label: "Connections", value: String(connections), icon: "group", href: "/match?tab=My+Requests" },
-    { label: "Ideas Submitted", value: String(myIdeas), icon: "lightbulb", href: "/ideas" },
-    { label: "Startups Listed", value: String(myStartups.length), icon: "rocket_launch", href: "/startups" },
-  ];
+  const firstName = (profile?.fullName || user.displayName || "").split(" ")[0];
 
   return (
     <>
-      <div className="max-w-7xl mx-auto px-8 py-10">
-        {/* Welcome Banner */}
-        <div className="bg-gradient-to-r from-[#0f5238] to-[#2d6a4f] rounded-2xl p-8 mb-10 text-white flex flex-col md:flex-row items-center justify-between gap-6 relative overflow-hidden">
-          <div className="absolute right-0 top-0 opacity-10 pointer-events-none translate-x-8 -translate-y-8">
-            <span className="material-symbols-outlined text-[200px]">waving_hand</span>
-          </div>
+      <header className="border-b border-line">
+        <Container className="flex flex-col gap-4 py-8 sm:flex-row sm:items-end sm:justify-between sm:py-10">
           <div>
-            <p className="text-[#95d4b3] text-sm font-bold uppercase tracking-widest mb-2">Welcome back</p>
-            <h1 className="text-3xl font-black tracking-tight mb-1">{firstName} 👋</h1>
-            <p className="text-[#a8e7c5]">
-              {completeness < 100
-                ? `Your profile is ${completeness}% complete. ${completeness < 60 ? "Add more info to attract better matches." : "Almost there!"}`
-                : "Your profile is complete!"}
+            <p className="text-sm font-semibold text-emerald">My workspace</p>
+            <h1 className="mt-1 font-display text-3xl font-bold text-ink">{firstName ? `Hi ${firstName}` : "Your startups"}</h1>
+          </div>
+          <LinkButton href="/startups/submit" variant="secondary">
+            Add another startup
+          </LinkButton>
+        </Container>
+      </header>
+
+      <Container className="space-y-8 py-8 sm:py-10">
+        {error && <ErrorState message={error} onRetry={load} />}
+
+        {unlinked.length > 0 && (
+          <section aria-labelledby="unlinked-heading" className="rounded-[var(--radius-card)] border border-line bg-surface p-5 sm:p-6">
+            <h2 id="unlinked-heading" className="font-display text-lg font-semibold text-ink">
+              Your listings without a workspace
+            </h2>
+            <p className="mt-1 text-sm text-ink-soft">
+              These were listed before the guide existed. Open a workspace to track progress; your listing stays as it is.
             </p>
-          </div>
-          <div className="flex gap-3 shrink-0">
-            <Link href="/settings" className="bg-white text-[#0f5238] px-5 py-2.5 rounded-lg font-bold text-sm hover:bg-[#d5fde2] transition-all">
-              {completeness < 100 ? "Complete Profile" : "Edit Profile"}
-            </Link>
-            <Link href="/match" className="border-2 border-white text-white px-5 py-2.5 rounded-lg font-bold text-sm hover:bg-white/10 transition-all">
-              Find Co-Founder
-            </Link>
-          </div>
-        </div>
+            <ul className="mt-4 divide-y divide-line">
+              {unlinked.map((s) => (
+                <li key={s.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+                  <span className="font-medium text-ink">
+                    {s.name} <span className="ml-1 text-sm font-normal text-muted">({s.status})</span>
+                  </span>
+                  <Button size="sm" variant="secondary" loading={opening === s.id} onClick={() => openLegacy(s)}>
+                    Open workspace
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
-        {/* Stats */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mb-10">
-          {dashboardStats.map((s) => (
-            <Link key={s.label} href={s.href} className="bg-white rounded-xl p-6 shadow-[0_4px_24px_rgba(15,82,56,0.06)] hover:border hover:border-[#0f5238]/30 transition-all group cursor-pointer">
-              <div className="flex items-center justify-between mb-3">
-                <span className="material-symbols-outlined text-[#0f5238] text-2xl group-hover:scale-110 transition-transform">{s.icon}</span>
-                <span className="text-3xl font-black text-[#002112]">
-                  {loadingStats ? <span className="inline-block w-6 h-6 rounded bg-[#e0e0e0] animate-pulse" /> : s.value}
-                </span>
-              </div>
-              <p className="text-[#404943] text-sm font-medium">{s.label}</p>
-            </Link>
-          ))}
-        </div>
-
-        <div className="flex flex-col lg:flex-row gap-8">
-          {/* Main */}
-          <div className="flex-1">
-            {/* My Startups */}
-            <div className="bg-white rounded-xl shadow-[0_4px_24px_rgba(15,82,56,0.06)] overflow-hidden mb-8">
-              <div className="p-6 border-b border-[#e0e0e0] flex justify-between items-center">
-                <h2 className="font-black text-[#002112] text-lg">My Startups</h2>
-                <Link href="/startups/submit" className="flex items-center gap-1 text-[#0f5238] font-bold text-sm hover:underline">
-                  <span className="material-symbols-outlined text-sm">add</span> Add New
-                </Link>
-              </div>
-              <div className="p-6 space-y-3">
-                {loadingStats ? (
-                  <div className="h-16 bg-[#e0e0e0] rounded-xl animate-pulse" />
-                ) : myStartups.length === 0 ? (
-                  <div className="text-center py-8">
-                    <span className="material-symbols-outlined text-4xl text-[#bfc9c1]">rocket_launch</span>
-                    <p className="text-[#707973] mt-2 text-sm">No startups submitted yet.</p>
-                    <Link href="/startups/submit" className="mt-3 inline-block text-[#0f5238] font-bold text-sm hover:underline">
-                      Submit your startup →
-                    </Link>
-                  </div>
-                ) : (
-                  myStartups.map((s) => (
-                    <div key={s.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 bg-[#f5faf6] hover:bg-[#d5fde2]/60 rounded-xl border border-[#e0e0e0] transition-all">
-                      <div className="flex items-center gap-4">
-                        <div className="w-12 h-12 bg-[#b4ef9d] rounded-xl flex items-center justify-center shrink-0">
-                          <span className="material-symbols-outlined text-[#0f5238]">rocket_launch</span>
-                        </div>
-                        <div>
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <h3 className="font-bold text-[#002112]">{s.name}</h3>
-                            <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold uppercase ${
-                              s.status === "pending" ? "bg-amber-100 text-amber-800 border border-amber-300" :
-                              s.status === "approved" ? "bg-emerald-100 text-emerald-800 border border-emerald-300" :
-                              "bg-red-100 text-red-800 border border-red-300"
-                            }`}>
-                              {s.status === "pending" ? "Pending Approval" : s.status || "Approved"}
-                            </span>
-                          </div>
-                          <div className="flex items-center gap-2 mt-0.5">
-                            <span className="text-xs bg-[#b7f2a0] text-[#1e5111] px-2 py-0.5 rounded-full font-bold uppercase">{s.stage}</span>
-                            <span className="text-xs text-[#404943]">{s.city} · {s.category}</span>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
-                        <Link href={`/startups/${s.slug}`} className="text-[#0f5238] hover:underline font-bold text-sm px-3 py-1.5 rounded bg-white border border-[#e0e0e0]">View</Link>
-                        <Link href={`/startups/${s.slug}/edit`} className="bg-[#0f5238] text-white px-3 py-1.5 rounded text-xs font-bold hover:bg-[#2d6a4f] flex items-center gap-1 shadow-sm">
-                          <span className="material-symbols-outlined text-xs">edit</span> Edit
-                        </Link>
-                      </div>
-                    </div>
-                  ))
-                )}
-              </div>
-            </div>
-
-            {/* Quick actions for new users */}
-            {!loadingStats && myStartups.length === 0 && myIdeas === 0 && (
-              <div className="bg-white rounded-xl shadow-[0_4px_24px_rgba(15,82,56,0.06)] overflow-hidden">
-                <div className="p-6 border-b border-[#e0e0e0]">
-                  <h2 className="font-black text-[#002112] text-lg">Get Started</h2>
+        {!current ? (
+          unlinked.length === 0 && (
+            <EmptyState
+              title="You haven't added a startup yet"
+              action={
+                <div className="flex flex-wrap justify-center gap-3">
+                  <LinkButton href={`/startups/submit${wantedTask ? `?task=${wantedTask}` : ""}`}>Start your startup</LinkButton>
+                  <LinkButton href="/guide" variant="secondary">
+                    Read the guide first
+                  </LinkButton>
                 </div>
-                <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {[
-                    { title: "Submit Your Startup", icon: "add_business", href: "/startups/submit", desc: "List your venture in the directory." },
-                    { title: "Share an Idea", icon: "lightbulb", href: "/ideas/submit", desc: "Get community feedback on your idea." },
-                    { title: "Find a Co-Founder", icon: "group_add", href: "/match", desc: "Connect with builders across Pakistan." },
-                    { title: "Browse Events", icon: "event", href: "/events", desc: "Attend pitching nights and workshops." },
-                  ].map((item) => (
-                    <Link key={item.href} href={item.href} className="flex items-start gap-3 p-4 rounded-xl bg-[#f5faf6] hover:bg-[#d5fde2] transition-all group">
-                      <span className="material-symbols-outlined text-[#0f5238] text-2xl group-hover:scale-110 transition-transform">{item.icon}</span>
-                      <div>
-                        <p className="font-bold text-[#002112] text-sm">{item.title}</p>
-                        <p className="text-xs text-[#707973] mt-0.5">{item.desc}</p>
-                      </div>
-                    </Link>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* Sidebar */}
-          <div className="w-full lg:w-72 space-y-6">
-            {/* Quick Links */}
-            <div className="bg-white rounded-xl shadow-[0_4px_24px_rgba(15,82,56,0.06)] p-6">
-              <h2 className="font-black text-[#002112] text-sm uppercase tracking-wider mb-5">Quick Actions</h2>
-              <div className="space-y-2">
-                {quickLinks.map((q) => (
+              }
+            >
+              It takes a minute: a name, one line about it, and where you are. Everything stays private until you choose to publish.
+            </EmptyState>
+          )
+        ) : (
+          <>
+            {workspaces.length > 1 && (
+              <nav aria-label="Your startups" className="flex flex-wrap gap-2">
+                {workspaces.map((w) => (
                   <Link
-                    key={q.href}
-                    href={q.href}
-                    className="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-[#d5fde2] text-[#404943] hover:text-[#0f5238] transition-all group"
+                    key={w.id}
+                    href={`/dashboard?ws=${w.id}`}
+                    aria-current={w.id === current.id ? "page" : undefined}
+                    className="inline-flex min-h-10 items-center rounded-full border border-line-strong px-4 text-sm font-medium text-ink-soft hover:border-emerald aria-[current=page]:border-emerald aria-[current=page]:bg-mint aria-[current=page]:text-emerald-deep"
                   >
-                    <span className="material-symbols-outlined text-xl text-[#707973] group-hover:text-[#0f5238] transition-colors">{q.icon}</span>
-                    <span className="font-medium text-sm">{q.label}</span>
-                    <span className="material-symbols-outlined text-sm ml-auto opacity-0 group-hover:opacity-100 transition-opacity">arrow_forward</span>
+                    {w.draftProfile.name}
                   </Link>
                 ))}
-              </div>
-            </div>
-
-            {/* Profile Completeness */}
-            <div className="bg-[#d5fde2] rounded-xl p-6">
-              <h3 className="font-bold text-[#002112] mb-4">Profile Strength</h3>
-              <div className="relative h-2 bg-[#bfc9c1]/30 rounded-full mb-3">
-                <div className="absolute left-0 top-0 h-2 rounded-full bg-[#0f5238] transition-all" style={{ width: `${completeness}%` }} />
-              </div>
-              <p className="text-sm text-[#404943] mb-4">{completeness}% complete</p>
-              <div className="space-y-2">
-                {checks.map((item) => (
-                  <div key={item.label} className="flex items-center gap-2 text-sm">
-                    <span className={`material-symbols-outlined text-sm ${item.ok ? "text-[#0f5238]" : "text-[#bfc9c1]"}`}>
-                      {item.ok ? "check_circle" : "radio_button_unchecked"}
-                    </span>
-                    <span className={item.ok ? "text-[#002112]" : "text-[#707973]"}>{item.label}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+              </nav>
+            )}
+            <WorkspaceSummary
+              key={current.id}
+              workspace={current}
+              listing={listings[current.id] ?? null}
+              requests={requests.filter((r) => r.startupId === current.id)}
+            />
+          </>
+        )}
+      </Container>
     </>
+  );
+}
+
+function WorkspaceSummary({
+  workspace,
+  listing,
+  requests,
+}: {
+  workspace: Workspace;
+  listing: Startup | null;
+  requests: PublicationRequest[];
+}) {
+  const [now] = useState(() => Date.now());
+  const [tasks, setTasks] = useState<TaskMap | null>(null);
+  const [activity, setActivity] = useState<ActivityEntry[]>([]);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    Promise.all([getTasks(workspace.id), getRecentActivity(workspace.id, 5)])
+      .then(([t, a]) => {
+        if (!active) return;
+        setTasks(t);
+        setActivity(a);
+      })
+      .catch(() => active && setFailed(true));
+    return () => {
+      active = false;
+    };
+  }, [workspace.id]);
+
+  if (failed) return <ErrorState message="We couldn't load this startup's progress." />;
+  if (!tasks) return <PageLoading label="Loading progress" />;
+
+  const base = `/dashboard/startups/${workspace.id}`;
+  const nextId = nextAction(tasks, workspace.lastTaskId);
+  const next = nextId ? getTask(nextId) : null;
+  const nextStage = nextId ? stageOfTask(nextId) : null;
+  const overall = computeProgress(tasks);
+  const pending = requests.filter((r) => r.status === "pending");
+  const decided = requests.filter((r) => r.status === "rejected").slice(0, 3);
+  const quiet = now - toMillis(workspace.lastActivityAt) > WEEK;
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-[1.5fr_1fr]">
+      <div className="space-y-6">
+        <section aria-labelledby="next-heading" className="rounded-[var(--radius-card)] border border-emerald/25 bg-mint-soft p-6 sm:p-7">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 id="next-heading" className="text-sm font-semibold text-emerald-deep">
+              {workspace.draftProfile.name}: next step
+            </h2>
+            <Link href={base} className="text-sm font-semibold text-emerald hover:underline">
+              See all steps
+            </Link>
+          </div>
+          {next && nextStage ? (
+            <>
+              <p className="mt-3 font-display text-2xl font-bold text-ink">
+                <span className="mr-2 text-muted tabular-nums">{next.id}</span>
+                {next.title}
+              </p>
+              <p className="mt-2 leading-relaxed text-ink-soft">{next.short} {next.why}</p>
+              <p className="mt-3 flex items-center gap-1.5 text-sm text-muted">
+                <Clock aria-hidden="true" className="h-4 w-4" /> About {next.effort.toLowerCase()} · Stage {nextStage.number}: {nextStage.title}
+              </p>
+              <LinkButton href={`${base}/tasks/${next.id}`} className="mt-5">
+                Open this step <ArrowRight aria-hidden="true" className="h-4 w-4" />
+              </LinkButton>
+            </>
+          ) : (
+            <>
+              <p className="mt-3 font-display text-2xl font-bold text-ink">Every step is done or set aside.</p>
+              <p className="mt-2 text-ink-soft">
+                Keep going with weekly updates, and revisit anything you marked not applicable as things change.
+              </p>
+              <LinkButton href={`${base}/updates`} className="mt-5">
+                Write an update
+              </LinkButton>
+            </>
+          )}
+        </section>
+
+        {quiet && (
+          <section className="rounded-[var(--radius-card)] border border-line bg-surface p-5">
+            <p className="font-semibold text-ink">It&apos;s been a week. What happened?</p>
+            <p className="mt-1 text-sm text-ink-soft">
+              A two-line update is enough: what you did, what you learned, what&apos;s next. It helps you as much as anyone reading it.
+            </p>
+            <LinkButton href={`${base}/updates`} variant="secondary" size="sm" className="mt-3">
+              Write this week&apos;s update
+            </LinkButton>
+          </section>
+        )}
+
+        <section aria-labelledby="progress-heading" className="rounded-[var(--radius-card)] border border-line bg-surface p-6">
+          <div className="flex items-baseline justify-between">
+            <h2 id="progress-heading" className="font-display text-lg font-semibold text-ink">
+              Progress
+            </h2>
+            <span className="text-sm text-muted">Private to you</span>
+          </div>
+          <StageProgress progress={overall} className="mt-3" />
+          <ul className="mt-6 space-y-4">
+            {STAGES.map((s) => (
+              <li key={s.slug} className="flex items-center gap-4">
+                <StageNumber n={s.number} className="h-9 w-9 rounded-xl text-base" />
+                <StageProgress progress={stageProgress(tasks, s.slug)} label={s.title} className="flex-1" />
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+
+      <aside className="space-y-6">
+        <section aria-labelledby="listing-heading" className="rounded-[var(--radius-card)] border border-line bg-surface p-5">
+          <h2 id="listing-heading" className="font-display text-lg font-semibold text-ink">
+            Public listing
+          </h2>
+          {!listing ? (
+            <>
+              <p className="mt-1 text-sm text-ink-soft">Not published. Your startup is private for now.</p>
+              <LinkButton href={`${base}/listing`} variant="secondary" size="sm" className="mt-3">
+                Publish a listing
+              </LinkButton>
+            </>
+          ) : (
+            <>
+              <p className="mt-2">
+                {listing.status === "approved" ? (
+                  <Badge tone="emerald">Live in the directory</Badge>
+                ) : listing.status === "pending" ? (
+                  <Badge tone="amber">Waiting for review</Badge>
+                ) : (
+                  <Badge tone="danger">Not approved</Badge>
+                )}
+              </p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {listing.status === "approved" && (
+                  <LinkButton href={`/startups/${listing.slug}`} variant="secondary" size="sm">
+                    View public page
+                  </LinkButton>
+                )}
+                <LinkButton href={`${base}/listing`} variant="quiet" size="sm">
+                  Edit listing
+                </LinkButton>
+              </div>
+            </>
+          )}
+        </section>
+
+        <section aria-labelledby="pending-heading" className="rounded-[var(--radius-card)] border border-line bg-surface p-5">
+          <h2 id="pending-heading" className="font-display text-lg font-semibold text-ink">
+            Waiting for review
+          </h2>
+          {pending.length === 0 && decided.length === 0 ? (
+            <p className="mt-1 text-sm text-muted">Nothing pending. Milestones and updates you submit show up here.</p>
+          ) : (
+            <ul className="mt-3 space-y-3 text-sm">
+              {pending.map((r) => (
+                <li key={r.id} className="flex items-start justify-between gap-3">
+                  <span className="text-ink-soft">
+                    {r.kind === "milestone" ? `Milestone ${r.payload.taskId}` : r.kind === "update" ? "Update" : "Ownership claim"}
+                  </span>
+                  <Badge tone="amber">Pending</Badge>
+                </li>
+              ))}
+              {decided.map((r) => (
+                <li key={r.id} className="space-y-1">
+                  <div className="flex items-start justify-between gap-3">
+                    <span className="text-ink-soft">{r.kind === "milestone" ? `Milestone ${r.payload.taskId}` : "Update"}</span>
+                    <Badge tone="danger">Changes requested</Badge>
+                  </div>
+                  {r.reason && <p className="text-xs text-muted">&ldquo;{r.reason}&rdquo;</p>}
+                </li>
+              ))}
+            </ul>
+          )}
+          <Link href={`${base}/updates`} className="mt-4 inline-flex min-h-9 items-center text-sm font-semibold text-emerald hover:underline">
+            Updates and milestones
+          </Link>
+        </section>
+
+        <section aria-labelledby="recent-heading" className="rounded-[var(--radius-card)] border border-line bg-surface p-5">
+          <h2 id="recent-heading" className="font-display text-lg font-semibold text-ink">
+            Recent work
+          </h2>
+          {activity.length === 0 ? (
+            <p className="mt-1 text-sm text-muted">Nothing yet. Your first saved step will appear here.</p>
+          ) : (
+            <ul className="mt-3 space-y-3">
+              {activity.map((a) => {
+                const t = getTask(a.taskId);
+                return (
+                  <li key={a.id} className="flex items-center justify-between gap-3 text-sm">
+                    <Link href={`${base}/tasks/${a.taskId}`} className="truncate text-ink-soft hover:text-emerald">
+                      {a.taskId} {t?.title}
+                    </Link>
+                    <StatusBadge status={a.to} className="shrink-0" />
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </section>
+      </aside>
+    </div>
+  );
+}
+
+export default function DashboardPage() {
+  return (
+    <Suspense fallback={<PageLoading />}>
+      <RequireAuth>{(user) => <Dashboard user={user} />}</RequireAuth>
+    </Suspense>
   );
 }

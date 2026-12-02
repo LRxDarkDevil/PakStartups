@@ -77,7 +77,7 @@ export default function SettingsPage() {
     setUploadSuccess("");
 
     try {
-      const res = await uploadToCloudinary(file, { folder: "pakstartups/avatars", maxSizeMB: 5 });
+      const res = await uploadToCloudinary(file, { purpose: "avatar" });
       set("photoURL", res.secureUrl);
       setUploadSuccess("Picture uploaded to Cloudinary! Click 'Save Changes' below to update your profile.");
       setTimeout(() => setUploadSuccess(""), 4000);
