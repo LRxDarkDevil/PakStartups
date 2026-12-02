@@ -144,7 +144,7 @@ export default function EventAnnouncementAdminPage() {
   };
 
   const fieldClass =
-    "mt-2 w-full rounded-lg border border-line-strong bg-white px-4 py-3 text-ink focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-mint";
+    "mt-2 w-full rounded-lg border border-line-strong bg-surface px-4 py-3 text-ink focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-mint";
 
   return (
     <div className="space-y-8 p-5 sm:p-8">
@@ -153,7 +153,7 @@ export default function EventAnnouncementAdminPage() {
           <p className="text-sm font-extrabold uppercase tracking-[0.14em] text-emerald">
             Global header
           </p>
-          <h1 className="mt-1 text-3xl font-black tracking-tight text-ink">
+          <h1 className="font-display mt-1 text-3xl font-bold tracking-tight text-ink">
             Event announcement
           </h1>
           <p className="mt-2 max-w-3xl font-medium text-ink-soft">
@@ -183,7 +183,7 @@ export default function EventAnnouncementAdminPage() {
 
       {loading ? (
         <div
-          className="rounded-2xl border border-mint-soft bg-white p-12 text-center"
+          className="rounded-2xl border border-mint-soft bg-surface p-12 text-center"
           aria-busy="true"
         >
           <span className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-emerald/20 border-t-emerald motion-reduce:animate-none" />
@@ -191,8 +191,8 @@ export default function EventAnnouncementAdminPage() {
         </div>
       ) : events.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-line-strong bg-paper p-12 text-center">
-          <Icon name="event" className="text-5xl text-muted" />
-          <h2 className="mt-3 text-xl font-black text-ink">
+          <Icon name="event" className="font-display text-5xl text-muted" />
+          <h2 className="mt-3 text-xl font-bold text-ink">
             No approved upcoming events
           </h2>
           <p className="mt-2 text-ink-soft">
@@ -210,13 +210,13 @@ export default function EventAnnouncementAdminPage() {
               <section
                 key={event.id}
                 aria-labelledby={`announcement-${event.id}`}
-                className="rounded-2xl border border-mint-soft bg-white p-5 shadow-sm sm:p-6"
+                className="rounded-2xl border border-mint-soft bg-surface p-5 shadow-sm sm:p-6"
               >
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div>
                     <h2
                       id={`announcement-${event.id}`}
-                      className="text-xl font-black text-ink"
+                      className="text-xl font-bold text-ink"
                     >
                       {event.title}
                     </h2>

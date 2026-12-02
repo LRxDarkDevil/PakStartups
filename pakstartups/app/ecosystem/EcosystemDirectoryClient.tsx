@@ -95,7 +95,7 @@ export default function EcosystemDirectoryClient() {
                   key={tab.label}
                   onClick={() => setActiveType(tab.type)}
                   aria-pressed={isActive}
-                  className={`py-3 text-xs font-black uppercase tracking-widest whitespace-nowrap transition-colors ${
+                  className={`py-3 text-xs font-bold whitespace-nowrap transition-colors ${
                     isActive
                       ? "text-emerald border-b-2 border-emerald"
                       : "text-ink-soft hover:text-emerald"
@@ -156,7 +156,7 @@ export default function EcosystemDirectoryClient() {
         {loading ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {[...Array(6)].map((_, index) => (
-              <div key={index} className="animate-pulse bg-white rounded-xl p-8 border border-line">
+              <div key={index} className="animate-pulse bg-surface rounded-xl p-8 border border-line">
                 <div className="w-12 h-12 bg-line rounded-xl mb-4" />
                 <div className="h-5 bg-line rounded w-3/4 mb-2" />
                 <div className="h-4 bg-line rounded w-1/2 mb-4" />
@@ -167,7 +167,7 @@ export default function EcosystemDirectoryClient() {
           </div>
         ) : filteredOrgs.length === 0 ? (
           <div className="text-center py-20 bg-paper rounded-2xl border border-line">
-            <Icon name="domain_disabled" className="text-5xl text-line-strong mb-3" />
+            <Icon name="domain_disabled" className="font-display text-5xl text-line-strong mb-3" />
             <p className="font-bold text-ink">No organizations found</p>
             <p className="text-sm text-ink-soft mt-1">Try a different category or region.</p>
             <button
@@ -181,12 +181,12 @@ export default function EcosystemDirectoryClient() {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {filteredOrgs.map((org) => (
-              <div key={org.id ?? org.name} className="bg-white rounded-xl p-8 shadow-[0_4px_24px_rgba(15,82,56,0.06)] hover:shadow-[0_12px_40px_rgba(15,82,56,0.1)] transition-all group">
+              <div key={org.id ?? org.name} className="bg-surface rounded-xl p-8 transition-all group">
                 <div className="flex items-start justify-between mb-4">
                   <div className="w-12 h-12 bg-mint rounded-xl flex items-center justify-center">
                     <Icon name={org.icon} className="text-emerald text-2xl" />
                   </div>
-                  <span className={`px-3 py-1 text-[10px] font-bold rounded-full uppercase ${typeColors[org.type] ?? "bg-gray-200 text-gray-700"}`}>
+                  <span className={`px-3 py-1 text-xs font-bold rounded-full uppercase ${typeColors[org.type] ?? "bg-gray-200 text-gray-700"}`}>
                     {org.type}
                   </span>
                 </div>
@@ -198,7 +198,7 @@ export default function EcosystemDirectoryClient() {
                 <p className="text-ink-soft text-sm mb-4 line-clamp-2">{org.desc}</p>
                 <div className="flex flex-wrap gap-2 mb-6">
                   {org.tags.map((tag) => (
-                    <span key={tag} className="px-2 py-0.5 bg-mint text-emerald text-[10px] font-bold rounded uppercase">{tag}</span>
+                    <span key={tag} className="px-2 py-0.5 bg-mint text-emerald text-xs font-bold rounded uppercase">{tag}</span>
                   ))}
                 </div>
                 <div className="flex items-center justify-between pt-4 border-t border-line">
@@ -228,7 +228,7 @@ export default function EcosystemDirectoryClient() {
 
         <div className="mt-16 bg-ink rounded-2xl p-10 flex flex-col md:flex-row items-center gap-8">
           <div className="flex-1 text-white">
-            <h2 className="text-3xl font-black mb-3">Missing an organization?</h2>
+            <h2 className="font-display text-3xl font-bold mb-3">Missing an organization?</h2>
             <p className="text-mint max-w-lg">
               Help us build the most comprehensive directory of Pakistani startups and support organizations.
             </p>
@@ -236,7 +236,7 @@ export default function EcosystemDirectoryClient() {
           <button
             type="button"
             onClick={() => router.push(user ? "/ecosystem/add" : "/auth/signup")}
-            className="border-2 border-white text-white px-8 py-3 rounded-lg font-bold hover:bg-white hover:text-emerald transition-all whitespace-nowrap uppercase tracking-wider text-sm"
+            className="border-2 border-white text-white px-8 py-3 rounded-lg font-bold hover:bg-surface hover:text-emerald transition-all whitespace-nowrap uppercase tracking-wider text-sm"
           >
             Add Organization
           </button>

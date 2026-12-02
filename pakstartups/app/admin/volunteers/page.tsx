@@ -69,12 +69,12 @@ export default function VolunteerManagementPage() {
     <>
       <div className="p-8 space-y-8">
         <div className="flex flex-col gap-1">
-          <h2 className="text-3xl font-extrabold text-ink tracking-tight">Volunteer Applications</h2>
+          <h2 className="font-display text-3xl font-extrabold text-ink tracking-tight">Volunteer Applications</h2>
           <p className="text-ink-soft font-medium">Review and onboard student ambassadors and community volunteers.</p>
         </div>
 
         {loading ? (
-          <div className="bg-white rounded-xl border border-line-strong/20 animate-pulse">
+          <div className="bg-surface rounded-xl border border-line-strong/20 animate-pulse">
             {[...Array(5)].map((_, i) => (
               <div key={i} className="flex gap-4 px-6 py-4 border-b border-line-strong/10 last:border-0">
                 <div className="h-4 w-32 bg-line rounded" />
@@ -85,12 +85,12 @@ export default function VolunteerManagementPage() {
           </div>
         ) : applicants.length === 0 ? (
           <div className="text-center py-20 bg-paper rounded-xl border border-line-strong/20">
-            <Icon name="volunteer_activism" className="text-4xl text-line-strong mb-2" />
+            <Icon name="volunteer_activism" className="font-display text-4xl text-line-strong mb-2" />
             <p className="font-bold text-ink">No applications yet</p>
             <p className="text-sm text-ink-soft mt-1">Volunteer applications will appear here once submitted.</p>
           </div>
         ) : (
-          <div className="overflow-hidden bg-white border border-line-strong/20 rounded-xl">
+          <div className="overflow-hidden bg-surface border border-line-strong/20 rounded-xl">
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse min-w-[800px]">
                 <thead className="bg-paper border-b border-line-strong/20">
@@ -137,11 +137,11 @@ export default function VolunteerManagementPage() {
       {/* Profile modal */}
       {selected && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50" onClick={() => setSelected(null)}>
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden" onClick={(e) => e.stopPropagation()}>
+          <div className="bg-surface rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden" onClick={(e) => e.stopPropagation()}>
             {/* Modal header */}
             <div className="bg-paper px-6 py-5 border-b border-line flex items-center justify-between">
               <div>
-                <h3 className="text-xl font-black text-ink">{selected.fullName}</h3>
+                <h3 className="text-xl font-bold text-ink">{selected.fullName}</h3>
                 <p className="text-sm text-ink-soft">{selected.role}</p>
               </div>
               <button onClick={() => setSelected(null)} className="text-muted hover:text-ink transition-colors">

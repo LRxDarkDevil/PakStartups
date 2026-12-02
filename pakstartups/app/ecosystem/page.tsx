@@ -11,9 +11,9 @@ export default function EcosystemPage() {
     <>
       {/* Header */}
       <section className="bg-mint py-20 px-8 text-center">
-        <h1 className="text-5xl md:text-6xl font-black text-ink tracking-tight mb-4">Ecosystem Directory</h1>
+        <h1 className="font-display text-5xl md:text-6xl font-bold text-ink tracking-tight mb-4">Ecosystem Directory</h1>
         <p className="text-ink-soft text-lg max-w-2xl mx-auto">
-          Find the organizations that will help you grow. Our curated database connects founders with Pakistan&apos;s top-tier support systems.
+          Incubators, accelerators, investors and government programs that support Pakistani startups. Listed by volunteers; check each organisation&apos;s own site for current details.
         </p>
       </section>
 

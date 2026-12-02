@@ -89,7 +89,7 @@ export default function AdminBlogPage() {
     <div className="p-8 space-y-8">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h2 className="text-3xl font-extrabold text-ink tracking-tight">Blog &amp; Stories</h2>
+          <h2 className="font-display text-3xl font-extrabold text-ink tracking-tight">Blog &amp; Stories</h2>
           <p className="text-ink-soft font-medium mt-1">Review, approve, and feature blog submissions.</p>
         </div>
         <div className="flex gap-3">
@@ -122,12 +122,12 @@ export default function AdminBlogPage() {
         ))}
       </div>
 
-      <div className="overflow-x-auto bg-white border border-line-strong/20 rounded-xl">
+      <div className="overflow-x-auto bg-surface border border-line-strong/20 rounded-xl">
         {loading ? (
           <div className="p-12 text-center"><span className="inline-block w-8 h-8 border-4 border-emerald/20 border-t-emerald rounded-full animate-spin" /></div>
         ) : posts.length === 0 ? (
           <div className="p-16 text-center">
-            <Icon name="article" className="text-5xl text-line-strong" />
+            <Icon name="article" className="font-display text-5xl text-line-strong" />
             <p className="text-ink-soft mt-2">No {tab} posts found.</p>
           </div>
         ) : (

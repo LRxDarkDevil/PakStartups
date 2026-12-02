@@ -233,7 +233,7 @@ export default async function HomePage() {
           <div className="flex flex-wrap gap-3 md:justify-end">
             <a
               href="/whatsapp"
-              className="inline-flex min-h-11 items-center rounded-full bg-mint px-5 font-semibold text-emerald-deep hover:bg-white"
+              className="inline-flex min-h-11 items-center rounded-full bg-mint px-5 font-semibold text-emerald-deep hover:bg-surface"
             >
               Join the WhatsApp group
             </a>

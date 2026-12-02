@@ -166,10 +166,10 @@ export default function ProposeEventPage() {
   return (
     <div className="mx-auto max-w-4xl px-5 py-12 sm:px-8 sm:py-16">
       <Link href="/events" className="mb-6 inline-flex min-h-11 items-center rounded-md text-sm font-bold text-emerald focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-mint">← Back to Events</Link>
-      <h1 className="text-4xl font-black text-ink">Propose an Event</h1>
+      <h1 className="font-display text-4xl font-bold text-ink">Propose an Event</h1>
       <p className="mb-8 mt-3 text-ink-soft">Share enough detail for attendees and reviewers to understand the schedule, access, cost, and registration path.</p>
 
-      <form onSubmit={submit} aria-describedby={error ? "event-form-error" : undefined} className="space-y-6 rounded-2xl border border-mint-soft bg-white p-6 sm:p-8">
+      <form onSubmit={submit} aria-describedby={error ? "event-form-error" : undefined} className="space-y-6 rounded-2xl border border-mint-soft bg-surface p-6 sm:p-8">
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <label className="text-sm font-bold text-ink">Event title<input required minLength={5} maxLength={200} value={form.title} onChange={(event) => setForm((current) => ({ ...current, title: event.target.value }))} className={`${fieldClass} mt-2`} /></label>
           <label className="text-sm font-bold text-ink">Event type<select value={form.type} onChange={(event) => setForm((current) => ({ ...current, type: event.target.value as EventType }))} className={`${fieldClass} mt-2`}>{EVENT_TYPES.map((type) => <option key={type} value={type}>{type}</option>)}</select></label>

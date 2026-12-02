@@ -1,339 +1,149 @@
-"use client";
-
-import { Icon } from "@/components/ui/Icon";
-import { useState, useEffect } from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { getUpcomingEvents, getPastEvents, getWeeklyMeetups, getFeaturedEvent, rsvpEvent, type EventItem } from "@/lib/services/events";
-import { auth } from "@/lib/firebase/config";
-import { onAuthStateChanged, type User } from "firebase/auth";
-import { useAuth } from "@/lib/context/AuthContext";
-import { arrayRemove, arrayUnion, doc, updateDoc } from "firebase/firestore";
-import { db } from "@/lib/firebase/config";
+import { MapPin, Monitor } from "lucide-react";
+import { getPastEvents, getUpcomingEvents, getWeeklyMeetups, type EventItem } from "@/lib/services/events";
+import { PageHeader, Container } from "@/components/ui/PageHeader";
+import { LinkButton } from "@/components/ui/Button";
+import { Badge } from "@/components/ui/Badge";
+import { EmptyState, ErrorState } from "@/components/ui/States";
+import { cn } from "@/lib/cn";
 
-const weekDays = ["S","M","T","W","T","F","S"];
+export const metadata: Metadata = {
+  title: "Events",
+  description: "Meetups, workshops and pitch nights for Pakistani founders, shared by the community and reviewed before they're listed.",
+  alternates: { canonical: "/events" },
+};
 
-type TabType = "Upcoming" | "Past Events" | "Weekly Meetups";
+export const revalidate = 300;
 
-function SkeletonEvent() {
+const VIEWS = [
+  { id: "upcoming", label: "Upcoming" },
+  { id: "weekly", label: "Weekly meetups" },
+  { id: "past", label: "Past" },
+] as const;
+type View = (typeof VIEWS)[number]["id"];
+
+const TYPE_LABEL: Record<string, string> = {
+  WORKSHOP: "Workshop",
+  MEETUP: "Meetup",
+  DEMO: "Demo day",
+  PITCHING: "Pitching",
+  CONFERENCE: "Conference",
+  TALK: "Talk",
+};
+
+function eventDate(e: EventItem): Date | null {
+  const ts = e.dateTs as unknown as { toDate?: () => Date } | null;
+  return ts?.toDate ? ts.toDate() : null;
+}
+
+function EventRow({ e }: { e: EventItem }) {
+  const d = eventDate(e);
+  const place = e.isOnline ? "Online" : [e.city, e.region].filter(Boolean).join(", ") || e.location;
+  const cancelled = e.updateState === "cancelled";
   return (
-    <div className="bg-white rounded-xl p-6 flex items-center gap-6 animate-pulse">
-      <div className="w-[60px] h-16 bg-line rounded-xl shrink-0" />
-      <div className="flex-1">
-        <div className="h-5 w-3/4 bg-line rounded mb-2" />
-        <div className="h-4 w-1/2 bg-line rounded mb-1" />
-        <div className="h-4 w-1/3 bg-line rounded" />
-      </div>
-      <div className="h-10 w-20 bg-line rounded-lg" />
-    </div>
+    <li>
+      <Link
+        href={`/events/${encodeURIComponent(e.id!)}`}
+        className="flex gap-4 rounded-[var(--radius-card)] border border-line bg-surface p-4 hover:border-emerald sm:p-5"
+      >
+        <span className="flex w-14 shrink-0 flex-col items-center justify-center rounded-2xl bg-mint py-2 text-emerald-deep">
+          {d ? (
+            <>
+              <span className="text-xs font-semibold">{d.toLocaleString("en-GB", { month: "short", timeZone: e.timezone || "Asia/Karachi" })}</span>
+              <span className="font-display text-xl font-bold leading-none">{d.toLocaleString("en-GB", { day: "numeric", timeZone: e.timezone || "Asia/Karachi" })}</span>
+            </>
+          ) : (
+            <span className="text-xs font-semibold">TBC</span>
+          )}
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="flex flex-wrap items-center gap-2">
+            <span className={cn("font-semibold text-ink", cancelled && "line-through")}>{e.title}</span>
+            {e.isFeatured && <Badge tone="emerald">Featured</Badge>}
+            {cancelled && <Badge tone="danger">Cancelled</Badge>}
+            {e.updateState === "postponed" && <Badge tone="amber">Postponed</Badge>}
+          </span>
+          <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink-soft">
+            <span>{TYPE_LABEL[e.type] ?? e.type}</span>
+            {e.dateLabel && <span>{e.dateLabel}</span>}
+            <span className="inline-flex items-center gap-1">
+              {e.isOnline ? <Monitor aria-hidden="true" className="h-3.5 w-3.5" /> : <MapPin aria-hidden="true" className="h-3.5 w-3.5" />}
+              {place}
+            </span>
+          </span>
+          {e.organizerName && <span className="mt-1 block text-xs text-muted">By {e.organizerName}</span>}
+        </span>
+      </Link>
+    </li>
   );
 }
 
-export default function EventsPage() {
-  const router = useRouter();
-  const { profile } = useAuth();
-  const [activeTab, setActiveTab] = useState<TabType>("Upcoming");
-  const [events, setEvents] = useState<EventItem[]>([]);
-  const [featured, setFeatured] = useState<EventItem | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [user, setUser] = useState<User | null>(null);
-  const [rsvped, setRsvped] = useState<Set<string>>(new Set());
-  const [saved, setSaved] = useState<Set<string>>(new Set());
-  const [searchQuery, setSearchQuery] = useState("");
-  const [calendarOffset, setCalendarOffset] = useState(0);
-  const [selectedDay, setSelectedDay] = useState<number | null>(null);
+export default async function EventsPage({ searchParams }: { searchParams: Promise<{ view?: string }> }) {
+  const { view: raw } = await searchParams;
+  const view: View = VIEWS.some((v) => v.id === raw) ? (raw as View) : "upcoming";
 
-  useEffect(() => {
-    const unsub = onAuthStateChanged(auth, setUser);
-    return () => unsub();
-  }, []);
-
-  useEffect(() => {
-    setLoading(true);
-    const load = async () => {
-      try {
-        if (activeTab === "Upcoming") {
-          const [feat, data] = await Promise.all([getFeaturedEvent(), getUpcomingEvents()]);
-          setFeatured(feat);
-          setEvents(data.filter((e) => !feat || e.id !== feat.id));
-        } else if (activeTab === "Past Events") {
-          setFeatured(null);
-          setEvents(await getPastEvents());
-        } else {
-          setFeatured(null);
-          setEvents(await getWeeklyMeetups());
-        }
-      } catch (e) {
-        console.error(e);
-      } finally {
-        setLoading(false);
-      }
-    };
-    load();
-  }, [activeTab]);
-
-  const handleRsvp = async (event: EventItem) => {
-    if (!user) {
-      router.push("/auth/signup");
-      return;
-    }
-    if (!event.id) return;
-    const didRsvp = await rsvpEvent(event.id, user.uid);
-    setRsvped((prev) => {
-      const s = new Set(prev);
-      if (didRsvp) s.add(event.id!); else s.delete(event.id!);
-      return s;
-    });
-  };
-
-  const handleSave = async (eventId: string) => {
-    if (!user) {
-      router.push("/auth/signup");
-      return;
-    }
-    const ref = doc(db, "users", user.uid);
-    const isSaved = (profile?.savedEventIds ?? []).includes(eventId);
-    await updateDoc(ref, {
-      savedEventIds: isSaved ? arrayRemove(eventId) : arrayUnion(eventId),
-    });
-    setSaved((prev) => {
-      const next = new Set(prev);
-      if (isSaved) next.delete(eventId); else next.add(eventId);
-      return next;
-    });
-  };
-
-  const handleShare = async (event: EventItem) => {
-    if (!event.id) return;
-    const url = `${window.location.origin}/events/${encodeURIComponent(event.id)}`;
-    if (navigator.share) {
-      await navigator.share({ title: event.title, url });
-      return;
-    }
-    await navigator.clipboard.writeText(url);
-  };
-
-  const filteredEvents = events.filter((event) => {
-    const q = searchQuery.trim().toLowerCase();
-    if (!q) return true;
-    return [event.title, event.location, event.organizerName, event.type, event.desc].join(" ").toLowerCase().includes(q);
-  });
-
-  const calendarDate = new Date();
-  calendarDate.setMonth(calendarDate.getMonth() + calendarOffset);
-  const calendarDays = buildCalendarDays(calendarDate);
-
-  const formatDate = (event: EventItem) => {
-    if (!event.dateTs) return { month: "TBD", day: "?" };
-    // dateTs is a Firestore Timestamp – call toDate() if available
-    const d = (event.dateTs as any).toDate ? (event.dateTs as any).toDate() : new Date(event.dateTs as any);
-    return {
-      month: d.toLocaleString("en", { month: "short" }).toUpperCase(),
-      day: String(d.getDate()),
-    };
-  };
+  let events: EventItem[] = [];
+  let failed = false;
+  try {
+    events = view === "past" ? await getPastEvents() : view === "weekly" ? await getWeeklyMeetups() : await getUpcomingEvents();
+    if (view === "upcoming") events = [...events].sort((a, b) => Number(b.isFeatured) - Number(a.isFeatured));
+  } catch (err) {
+    console.error("[events] load failed", err);
+    failed = true;
+  }
 
   return (
     <>
-      {/* Header */}
-      <section className="bg-mint py-16 px-8">
-        <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-start md:items-end gap-6">
-          <div>
-            <h1 className="text-5xl font-black text-ink tracking-tight mb-3">Events &amp; Meetups</h1>
-            <p className="text-ink-soft text-lg max-w-xl">
-              Weekly sessions, pitching nights, and founder meetups across Pakistan.
-            </p>
-          </div>
-          <Link href="/events/propose" className="flex items-center gap-2 bg-emerald text-white px-6 py-3 rounded-lg font-bold hover:bg-emerald-hover transition-all">
-            <Icon name="add" className="" />
-            Propose an Event
-          </Link>
-        </div>
-      </section>
+      <PageHeader
+        title="Events"
+        actions={
+          <LinkButton href="/events/propose" variant="secondary">
+            Share an event
+          </LinkButton>
+        }
+      >
+        <p>Meetups, workshops and pitch nights for founders. Anyone can share one; a volunteer checks it before it&apos;s listed. Times are Pakistan time unless the event says otherwise.</p>
+      </PageHeader>
 
-      {/* Tabs */}
-      <div className="bg-white border-b border-line">
-        <div className="max-w-7xl mx-auto px-8">
-          <div className="flex flex-wrap items-center gap-4 overflow-x-auto no-scrollbar">
-            {(["Upcoming", "Past Events", "Weekly Meetups"] as TabType[]).map((tab) => (
-              <button
-                key={tab}
-                onClick={() => setActiveTab(tab)}
-                className={`py-4 whitespace-nowrap transition-colors ${activeTab === tab ? "text-emerald font-bold border-b-2 border-emerald" : "text-ink-soft hover:text-emerald"}`}
-              >
-                {tab}
-              </button>
-            ))}
-            <div className="relative ml-auto min-w-[260px] flex-1 md:flex-none md:w-80">
-              <Icon name="search" className="absolute left-3 top-1/2 -translate-y-1/2 text-muted text-sm" />
-              <input value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="Search events..." className="w-full pl-10 pr-4 py-2.5 rounded-lg border border-line outline-none focus:ring-2 focus:ring-emerald/30" />
-            </div>
-            <Link href="/events/propose" className="py-4 text-ink-soft hover:text-emerald transition-colors whitespace-nowrap ml-auto">
-              Propose an Event
+      <Container size="md" className="py-8">
+        <nav aria-label="Event lists" className="flex flex-wrap gap-2">
+          {VIEWS.map((v) => (
+            <Link
+              key={v.id}
+              href={v.id === "upcoming" ? "/events" : `/events?view=${v.id}`}
+              aria-current={view === v.id ? "page" : undefined}
+              className={cn(
+                "inline-flex min-h-10 items-center rounded-full border px-4 text-sm font-medium",
+                view === v.id ? "border-emerald bg-mint text-emerald-deep" : "border-line-strong text-ink-soft hover:border-ink-soft"
+              )}
+            >
+              {v.label}
             </Link>
-          </div>
-        </div>
-      </div>
+          ))}
+        </nav>
 
-      <div className="max-w-7xl mx-auto px-8 py-12 flex flex-col md:flex-row gap-8 items-start">
-        {/* Main Content */}
-        <div className="flex-1">
-          {/* Featured Event (Upcoming only) */}
-          {activeTab === "Upcoming" && featured && (
-            <div className="bg-emerald rounded-2xl p-8 mb-8 text-white relative overflow-hidden">
-              <span className="inline-flex items-center gap-2 bg-white/20 text-white text-xs font-bold px-3 py-1 rounded-full mb-6">
-                🔥 FEATURED
-              </span>
-              <h2 className="text-3xl font-black mb-4">{featured.title}</h2>
-              <div className="flex items-center gap-4 text-mint text-sm mb-4">
-                <span className="flex items-center gap-1">
-                  <Icon name="calendar_today" className="text-sm" />{featured.dateLabel}
-                </span>
-              </div>
-              <div className="flex gap-2 mb-6">
-                <span className="bg-white/20 text-white text-xs font-bold px-3 py-1 rounded-full">{featured.isOnline ? "Online" : "In-Person"}</span>
-                <span className="bg-mint text-emerald text-xs font-bold px-3 py-1 rounded-full">{featured.type}</span>
-              </div>
-              <p className="text-mint mb-8 max-w-lg line-clamp-3">{featured.desc}</p>
-              <div className="flex items-center gap-4">
-                <button
-                  onClick={() => handleRsvp(featured)}
-                  className={`px-6 py-3 rounded-lg font-bold hover:opacity-90 transition-all ${rsvped.has(featured.id!) ? "bg-mint text-emerald" : "bg-white text-emerald"}`}
-                >
-                  {!user ? "Sign in to RSVP" : rsvped.has(featured.id!) ? "✓ RSVP'd" : "RSVP Now"}
-                </button>
-                <span className="text-mint text-sm">{featured.rsvpCount} attending</span>
-              </div>
-            </div>
-          )}
-
-          {loading ? (
-            <div className="space-y-4">
-              {[...Array(3)].map((_, i) => <SkeletonEvent key={i} />)}
-            </div>
+        <div className="mt-6">
+          {failed ? (
+            <ErrorState message="We couldn't load events right now. Please refresh in a moment." />
           ) : events.length === 0 ? (
-            <div className="bg-white rounded-xl p-12 text-center border border-line">
-              <Icon name={activeTab === "Past Events" ? "history" : "event"} className="text-4xl text-line-strong mb-2" />
-              <h3 className="text-xl font-bold text-ink">
-                {activeTab === "Past Events" ? "No Past Events" : activeTab === "Weekly Meetups" ? "No Weekly Meetups" : "No Upcoming Events"}
-              </h3>
-              <p className="text-ink-soft mt-2">
-                {activeTab === "Upcoming" ? "Check back soon or propose your own event." : "Past events will appear here."}
-              </p>
-              {activeTab === "Upcoming" && (
-                <Link href="/events/propose" className="mt-6 inline-block bg-emerald text-white px-6 py-3 rounded-lg font-bold hover:bg-emerald-hover transition-all">
-                  Propose an Event
-                </Link>
-              )}
-            </div>
+            <EmptyState
+              title={view === "past" ? "No past events yet" : "Nothing scheduled right now"}
+              action={
+                <LinkButton href="/events/propose" variant="secondary">
+                  Share an event
+                </LinkButton>
+              }
+            >
+              Running something founders would find useful? Tell us about it.
+            </EmptyState>
           ) : (
-            <>
-              {activeTab === "Upcoming" && filteredEvents.length > 0 && (
-                <h3 className="text-xl font-black text-ink mb-6">More Upcoming Events</h3>
-              )}
-              <div className="space-y-4">
-                {filteredEvents.map((e) => {
-                  const dateInfo = formatDate(e);
-                  const eventHref = e.id ? `/events/${encodeURIComponent(e.id)}` : "/events";
-                  return (
-                    <div key={e.id} className="bg-white rounded-xl p-6 flex items-center gap-6 shadow-[0_4px_24px_rgba(15,82,56,0.06)] hover:shadow-[0_8px_32px_rgba(15,82,56,0.1)] transition-all">
-                      <div className="bg-emerald text-white rounded-xl px-4 py-3 text-center min-w-[60px] shrink-0">
-                        <div className="text-xs font-bold uppercase">{dateInfo.month}</div>
-                        <div className="text-2xl font-black">{dateInfo.day}</div>
-                      </div>
-                      <div
-                        onClick={() => router.push(eventHref)}
-                        onKeyDown={(event) => {
-                          if (event.key === "Enter" || event.key === " ") {
-                            event.preventDefault();
-                            router.push(eventHref);
-                          }
-                        }}
-                        role="link"
-                        tabIndex={0}
-                        className="flex-1 cursor-pointer rounded focus:outline-none focus:ring-2 focus:ring-emerald/40"
-                      >
-                        <div className="flex items-center gap-2 mb-1 flex-wrap">
-                          <span className="font-bold text-ink">{e.title}</span>
-                          <span className="px-2 py-0.5 bg-mint text-emerald text-[10px] font-bold rounded uppercase">{e.type}</span>
-                        </div>
-                        <p className="text-ink-soft text-sm flex items-center gap-1">
-                          <Icon name="location_on" className="text-sm" />{e.location}
-                        </p>
-                        <button type="button" onClick={(event) => { event.stopPropagation(); router.push(`/profile/${e.organizerId}/events`); }} className="text-ink-soft text-xs mt-1 flex items-center gap-1 hover:text-emerald transition-colors">
-                          <span className="w-4 h-4 rounded-full bg-mint shrink-0 inline-block" />
-                          Organized by {e.organizerName}
-                        </button>
-                      </div>
-                      <div className="text-right shrink-0">
-                        <button
-                          onClick={() => handleRsvp(e)}
-                          className={`px-4 py-2 rounded-lg font-bold text-sm transition-all mb-1 block ${rsvped.has(e.id!) ? "bg-mint text-emerald" : "bg-emerald text-white hover:bg-emerald-hover"}`}
-                        >
-                          {!user ? "RSVP" : rsvped.has(e.id!) ? "✓ RSVP'd" : "RSVP"}
-                        </button>
-                        <p className="text-xs text-muted">{e.rsvpCount} attending</p>
-                        <div className="mt-2 flex items-center gap-2 justify-end">
-                          <button onClick={() => void handleSave(e.id ?? "")} className="text-xs font-bold text-emerald hover:underline">{saved.has(e.id ?? "") || (profile?.savedEventIds ?? []).includes(e.id ?? "") ? "Saved" : "Save"}</button>
-                          <button onClick={() => void handleShare(e)} className="text-xs font-bold text-emerald hover:underline">Share</button>
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </>
+            <ul className="space-y-3">
+              {events.map((e) => (e.id ? <EventRow key={e.id} e={e} /> : null))}
+            </ul>
           )}
         </div>
-
-        {/* Sidebar Calendar */}
-        <div className="w-full md:w-72 space-y-6">
-          <div className="bg-white rounded-xl p-6 shadow-[0_4px_24px_rgba(15,82,56,0.06)]">
-            <div className="flex justify-between items-center mb-4">
-                <h3 className="font-bold text-ink">{calendarDate.toLocaleString("en", { month: "long", year: "numeric" })}</h3>
-              <div className="flex gap-1">
-                <button onClick={() => setCalendarOffset((offset) => offset - 1)} className="w-7 h-7 rounded-full hover:bg-mint flex items-center justify-center transition-colors">
-                  <Icon name="chevron_left" className="text-sm" />
-                </button>
-                <button onClick={() => setCalendarOffset((offset) => offset + 1)} className="w-7 h-7 rounded-full hover:bg-mint flex items-center justify-center transition-colors">
-                  <Icon name="chevron_right" className="text-sm" />
-                </button>
-              </div>
-            </div>
-            <div className="grid grid-cols-7 gap-1 mb-2">
-              {weekDays.map((d, i) => (
-                <div key={i} className="text-center text-[10px] font-bold text-muted">{d}</div>
-              ))}
-            </div>
-            <div className="grid grid-cols-7 gap-1">
-              {calendarDays.map((d, i) => (
-                <button key={i} onClick={() => d && setSelectedDay(d)} className={`text-center text-xs py-1 rounded-full cursor-pointer transition-colors ${d === selectedDay ? "bg-emerald text-white font-black" : d === new Date().getDate() && calendarOffset === 0 ? "bg-mint text-emerald font-black" : d ? "hover:bg-mint text-ink" : ""}`}>
-                  {d}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="bg-mint rounded-xl p-6">
-            <h3 className="font-bold text-ink mb-2">Host Your Own</h3>
-            <p className="text-ink-soft text-sm mb-4">Have an idea for a meetup or workshop? We provide the platform, audience, and logistical support.</p>
-            <Link href="/events/propose" className="text-emerald font-bold text-sm flex items-center gap-1 hover:gap-2 transition-all">
-              Learn about guidelines <Icon name="arrow_forward" className="text-sm" />
-            </Link>
-          </div>
-        </div>
-      </div>
+      </Container>
     </>
   );
-}
-
-function buildCalendarDays(date: Date): (number | null)[] {
-  const year = date.getFullYear();
-  const month = date.getMonth();
-  const firstDay = new Date(year, month, 1).getDay();
-  const totalDays = new Date(year, month + 1, 0).getDate();
-  const cells: (number | null)[] = [];
-  for (let i = 0; i < firstDay; i += 1) cells.push(null);
-  for (let day = 1; day <= totalDays; day += 1) cells.push(day);
-  return cells;
 }

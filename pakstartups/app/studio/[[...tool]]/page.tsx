@@ -19,7 +19,7 @@ export default function StudioPage() {
 
   if (loading || !user || profile?.role !== "admin") {
     return (
-      <div className="fixed inset-0 z-50 bg-white flex items-center justify-center">
+      <div className="fixed inset-0 z-50 bg-surface flex items-center justify-center">
         <div className="text-center">
           <span className="inline-block w-8 h-8 border-4 border-emerald/20 border-t-emerald rounded-full animate-spin mb-4" />
           <p className="text-ink-soft font-medium">Loading Studio…</p>
@@ -29,7 +29,7 @@ export default function StudioPage() {
   }
 
   return (
-    <div className="fixed inset-0 z-50 bg-white">
+    <div className="fixed inset-0 z-50 bg-surface">
       <NextStudio config={config} />
     </div>
   );

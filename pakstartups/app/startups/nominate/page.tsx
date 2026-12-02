@@ -46,11 +46,11 @@ export default function NominateStartupPage() {
     return (
       <main className="max-w-3xl mx-auto px-6 py-20 text-center">
         <div className="w-16 h-16 bg-mint rounded-full flex items-center justify-center mx-auto mb-6 text-emerald">
-          <Icon name="check_circle" className="text-3xl" />
+          <Icon name="check_circle" className="font-display text-3xl" />
         </div>
-        <h1 className="text-3xl font-black text-ink mb-3">Nomination Received!</h1>
+        <h1 className="font-display text-3xl font-bold text-ink mb-3">Nomination Received!</h1>
         <p className="text-ink-soft text-lg mb-8">
-          Thank you for helping grow Pakistan&apos;s startup ecosystem. Our curation team will review the details and reach out to the founders to claim their listing.
+          Thanks. A volunteer will check it and invite the founders to list their startup themselves.
         </p>
         <Link href="/startups" className="bg-emerald text-white px-8 py-4 rounded-xl font-bold hover:bg-emerald-hover transition-all">
           Back to Directory
@@ -65,13 +65,13 @@ export default function NominateStartupPage() {
         <Link href="/startups" className="text-sm font-bold text-emerald hover:underline flex items-center gap-1 mb-4">
           <Icon name="arrow_back" className="text-base" /> Back to Directory
         </Link>
-        <h1 className="text-4xl font-black tracking-tight text-ink mb-2">Nominate a Startup</h1>
+        <h1 className="font-display text-4xl font-bold tracking-tight text-ink mb-2">Nominate a Startup</h1>
         <p className="text-ink-soft text-base">
-          Know an impressive Pakistani startup that isn&apos;t listed yet? Nominate them below for inclusion in our directory.
+          Know a Pakistani startup that isn&apos;t listed yet? Tell us about it and we&apos;ll invite the founders. We don&apos;t list startups without their founders&apos; consent.
         </p>
       </div>
 
-      <form onSubmit={handleSubmit} className="bg-white border border-line rounded-2xl p-8 shadow-sm space-y-6">
+      <form onSubmit={handleSubmit} className="bg-surface border border-line rounded-2xl p-8 shadow-sm space-y-6">
         {error && (
           <div className="p-4 bg-red-50 border border-red-200 text-red-700 rounded-xl text-sm font-medium">
             {error}

@@ -62,10 +62,10 @@ export default function BlogPageClient() {
 
   return (
     <>
-      <section className="bg-white py-12 px-8 border-b border-line">
+      <section className="bg-surface py-12 px-8 border-b border-line">
         <div className="max-w-7xl mx-auto flex justify-between items-end">
           <div>
-            <h1 className="text-5xl font-black text-ink tracking-tight mb-2">Stories &amp; Insights</h1>
+            <h1 className="font-display text-5xl font-bold text-ink tracking-tight mb-2">Stories &amp; Insights</h1>
             <p className="text-ink-soft">Real journeys from Pakistan&apos;s builders</p>
           </div>
           <Link href="/blog/submit" className="flex items-center gap-2 bg-emerald text-white px-5 py-3 rounded-lg font-bold hover:bg-emerald-hover transition-all">
@@ -75,7 +75,7 @@ export default function BlogPageClient() {
         </div>
       </section>
 
-      <div className="bg-white border-b border-line">
+      <div className="bg-surface border-b border-line">
         <div className="max-w-7xl mx-auto px-8">
           <div className="flex gap-6 overflow-x-auto no-scrollbar items-center">
             {TABS.map((tab) => (
@@ -105,7 +105,7 @@ export default function BlogPageClient() {
               <span className="inline-block bg-emerald text-white text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider mb-4">
                 {featured.category}
               </span>
-              <h2 className="text-3xl md:text-4xl font-black text-ink mb-4 leading-tight">{featured.title}</h2>
+              <h2 className="font-display text-3xl md:text-4xl font-bold text-ink mb-4 leading-tight">{featured.title}</h2>
               <p className="text-ink-soft mb-6 leading-relaxed">{featured.excerpt}</p>
               <div className="flex items-center gap-4">
                 <div className="w-8 h-8 rounded-full bg-mint flex items-center justify-center shrink-0">
@@ -132,7 +132,7 @@ export default function BlogPageClient() {
           </div>
         ) : filteredPosts.length === 0 ? (
           <div className="text-center py-20 bg-paper rounded-xl">
-            <Icon name="article" className="text-5xl text-line-strong mb-3" />
+            <Icon name="article" className="font-display text-5xl text-line-strong mb-3" />
             <p className="font-bold text-ink">No stories found</p>
             <p className="text-ink-soft text-sm mt-1">No posts in &quot;{activeTab}&quot; yet.</p>
           </div>
@@ -145,17 +145,17 @@ export default function BlogPageClient() {
                     <img src={p.cover} alt={p.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
                   ) : (
                     <div className="w-full h-full bg-mint flex items-center justify-center">
-                      <Icon name="article" className="text-4xl text-emerald" />
+                      <Icon name="article" className="font-display text-4xl text-emerald" />
                     </div>
                   )}
                 </div>
-                <span className={`inline-block px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest mb-3 ${catColors[p.category] ?? "bg-gray-100 text-gray-600"}`}>
+                <span className={`inline-block px-2.5 py-1 rounded-full text-xs font-bold mb-3 ${catColors[p.category] ?? "bg-gray-100 text-gray-600"}`}>
                   {p.category}
                 </span>
                 <h3 className="font-bold text-ink text-lg leading-snug mb-3 group-hover:text-emerald transition-colors line-clamp-2">{p.title}</h3>
                 <div className="flex items-center gap-2">
                   <div className="w-6 h-6 rounded-full bg-mint flex items-center justify-center shrink-0">
-                    <Icon name="person" className="text-[10px] text-emerald" />
+                    <Icon name="person" className="text-xs text-emerald" />
                   </div>
                   <span className="text-xs font-bold text-ink">{p.authorName}</span>
                   {p.readTime && <span className="text-xs text-muted">· {p.readTime}</span>}

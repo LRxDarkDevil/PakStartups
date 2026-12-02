@@ -38,8 +38,12 @@ export default function EventActions({
 }: EventActionsProps) {
   const router = useRouter();
   const { user } = useAuth();
-  const [rsvped, setRsvped] = useState(false);
-  const [checkingRsvp, setCheckingRsvp] = useState(false);
+  // RSVP state is keyed to event+user so switching accounts never shows a stale answer.
+  const rsvpKey = bookingMode === "internal-rsvp" && user ? `${eventId}:${user.uid}` : null;
+  const [rsvpState, setRsvpState] = useState<{ key: string; value: boolean } | null>(null);
+  const checkingRsvp = rsvpKey !== null && rsvpState?.key !== rsvpKey;
+  const rsvped = rsvpKey !== null && rsvpState?.key === rsvpKey && rsvpState.value;
+  const [now] = useState(() => Date.now());
   const [rsvpBusy, setRsvpBusy] = useState(false);
   const [rsvpCount, setRsvpCount] = useState(initialRsvpCount);
   const [status, setStatus] = useState("");
@@ -47,7 +51,6 @@ export default function EventActions({
   const safeBookingUrl = useMemo(() => getSafeHttpsUrl(bookingUrl), [bookingUrl]);
 
   const availability = useMemo(() => {
-    const now = Date.now();
     const eventEnded = eventStartsAt ? new Date(eventStartsAt).getTime() < now : false;
     const deadlinePassed = registrationDeadline ? new Date(registrationDeadline).getTime() < now : false;
     const cancelled = updateState === "cancelled";
@@ -59,30 +62,23 @@ export default function EventActions({
     if (bookingMode === "internal-rsvp" && full && !rsvped) return { closed: true, label: "Event full", reason: "This event has reached its listed capacity." };
     if (bookingMode === "external-booking" && !safeBookingUrl) return { closed: true, label: "Booking unavailable", reason: "The organizer has not supplied a valid HTTPS booking link." };
     return { closed: false, label: "", reason: "" };
-  }, [bookingMode, capacity, eventStartsAt, registrationDeadline, rsvpCount, rsvped, safeBookingUrl, updateMessage, updateState]);
+  }, [bookingMode, capacity, eventStartsAt, registrationDeadline, rsvpCount, rsvped, safeBookingUrl, now, updateMessage, updateState]);
 
   useEffect(() => {
+    if (!rsvpKey || !user) return;
     let active = true;
-    if (bookingMode !== "internal-rsvp" || !user) {
-      setRsvped(false);
-      setCheckingRsvp(false);
-      return () => { active = false; };
-    }
-
-    setCheckingRsvp(true);
     hasUserRsvped(eventId, user.uid)
       .then((value) => {
-        if (active) setRsvped(value);
+        if (active) setRsvpState({ key: rsvpKey, value });
       })
       .catch(() => {
-        if (active) setStatus("We could not confirm your current RSVP state. You can try again.");
-      })
-      .finally(() => {
-        if (active) setCheckingRsvp(false);
+        if (!active) return;
+        setRsvpState({ key: rsvpKey, value: false });
+        setStatus("We could not confirm your current RSVP state. You can try again.");
       });
 
     return () => { active = false; };
-  }, [bookingMode, eventId, user]);
+  }, [rsvpKey, eventId, user]);
 
   const handleRsvp = async () => {
     if (!user) {
@@ -94,7 +90,7 @@ export default function EventActions({
     setStatus("");
     try {
       const nextState = await rsvpEvent(eventId, user.uid);
-      setRsvped(nextState);
+      if (rsvpKey) setRsvpState({ key: rsvpKey, value: nextState });
       setRsvpCount((current) => Math.max(0, current + (nextState ? 1 : -1)));
       setStatus(nextState ? "Your RSVP is confirmed." : "Your RSVP was cancelled.");
     } catch (error) {

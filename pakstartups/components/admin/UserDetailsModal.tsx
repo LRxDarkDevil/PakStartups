@@ -121,13 +121,13 @@ export default function UserDetailsModal({
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-2xl bg-white rounded-2xl shadow-2xl overflow-hidden border border-line-strong/30 my-8 max-h-[90vh] flex flex-col"
+        className="relative w-full max-w-2xl bg-surface rounded-2xl shadow-2xl overflow-hidden border border-line-strong/30 my-8 max-h-[90vh] flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header */}
         <div className="bg-mint p-6 border-b border-line-strong/20 flex items-start justify-between">
           <div className="flex items-center gap-4 pr-8">
-            <div className="w-16 h-16 rounded-full bg-emerald flex items-center justify-center text-white text-xl font-black ring-4 ring-white shadow-md overflow-hidden shrink-0">
+            <div className="w-16 h-16 rounded-full bg-emerald flex items-center justify-center text-white text-xl font-bold ring-4 ring-white shadow-md overflow-hidden shrink-0">
               {user.photoURL ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
@@ -141,7 +141,7 @@ export default function UserDetailsModal({
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <h3 className="text-2xl font-black text-ink tracking-tight">
+                <h3 className="text-2xl font-bold text-ink tracking-tight">
                   {displayName}
                 </h3>
                 <span
@@ -160,7 +160,7 @@ export default function UserDetailsModal({
 
           <button
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-white/80 hover:bg-white text-ink flex items-center justify-center transition-colors shadow-sm shrink-0"
+            className="w-8 h-8 rounded-full bg-white/80 hover:bg-surface text-ink flex items-center justify-center transition-colors shadow-sm shrink-0"
             aria-label="Close modal"
           >
             <Icon name="close" className="text-lg" />
@@ -228,7 +228,7 @@ export default function UserDetailsModal({
                   value={currentRole}
                   disabled={isUpdating}
                   onChange={(e) => onRoleChange(user.id, e.target.value)}
-                  className="bg-white border border-emerald/30 text-ink text-xs font-bold rounded-lg px-3 py-2 focus:ring-2 focus:ring-emerald outline-none disabled:opacity-50"
+                  className="bg-surface border border-emerald/30 text-ink text-xs font-bold rounded-lg px-3 py-2 focus:ring-2 focus:ring-emerald outline-none disabled:opacity-50"
                 >
                   {ROLES.map((r) => (
                     <option key={r} value={r}>

@@ -80,13 +80,13 @@ export default function StartupDetailsModal({
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-2xl bg-white rounded-2xl shadow-2xl overflow-hidden border border-line-strong/30 my-8 max-h-[90vh] flex flex-col"
+        className="relative w-full max-w-2xl bg-surface rounded-2xl shadow-2xl overflow-hidden border border-line-strong/30 my-8 max-h-[90vh] flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header Banner */}
         <div className="bg-mint p-6 border-b border-line-strong/20 flex items-start justify-between relative">
           <div className="flex items-start gap-4 pr-8">
-            <div className="w-16 h-16 rounded-xl bg-white shadow-md flex items-center justify-center overflow-hidden border border-line-strong/20 shrink-0">
+            <div className="w-16 h-16 rounded-xl bg-surface shadow-md flex items-center justify-center overflow-hidden border border-line-strong/20 shrink-0">
               {startup.logo ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
@@ -95,12 +95,12 @@ export default function StartupDetailsModal({
                   className="w-full h-full object-cover"
                 />
               ) : (
-                <Icon name="rocket_launch" className="text-emerald text-3xl" />
+                <Icon name="rocket_launch" className="font-display text-emerald text-3xl" />
               )}
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <h3 className="text-2xl font-black text-ink tracking-tight">
+                <h3 className="text-2xl font-bold text-ink tracking-tight">
                   {startup.name}
                 </h3>
                 <span
@@ -124,7 +124,7 @@ export default function StartupDetailsModal({
           </div>
           <button
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-white/80 hover:bg-white text-ink flex items-center justify-center transition-colors shadow-sm shrink-0"
+            className="w-8 h-8 rounded-full bg-white/80 hover:bg-surface text-ink flex items-center justify-center transition-colors shadow-sm shrink-0"
             aria-label="Close modal"
           >
             <Icon name="close" className="text-lg" />
@@ -211,7 +211,7 @@ export default function StartupDetailsModal({
                       {foundersList.map((founder, idx) => (
                         <span
                           key={idx}
-                          className="inline-flex items-center gap-1 bg-white px-2 py-0.5 rounded border border-line-strong/30 text-xs font-medium text-ink"
+                          className="inline-flex items-center gap-1 bg-surface px-2 py-0.5 rounded border border-line-strong/30 text-xs font-medium text-ink"
                         >
                           <Icon name="person" className="text-xs text-emerald" />
                           {founder}

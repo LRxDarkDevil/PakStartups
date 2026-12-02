@@ -45,7 +45,7 @@ export default async function BlogPostPage({ params }: { params: Promise<PagePar
 
   return (
     <>
-      <div className="bg-white border-b border-line">
+      <div className="bg-surface border-b border-line">
         <div className="max-w-3xl mx-auto px-8 py-4 flex items-center gap-2">
           <Link href="/blog" className="flex items-center gap-1 text-sm text-ink-soft hover:text-emerald transition-colors font-medium">
             <Icon name="arrow_back" className="text-base" />
@@ -56,17 +56,17 @@ export default async function BlogPostPage({ params }: { params: Promise<PagePar
 
       <article className="max-w-3xl mx-auto px-8 py-16">
         <div className="flex flex-wrap items-center gap-3 mb-6">
-          <span className={`px-3 py-1 rounded-full text-xs font-bold uppercase tracking-widest ${catColors[post.category] ?? "bg-gray-100 text-gray-600"}`}>
+          <span className={`px-3 py-1 rounded-full text-xs font-bold ${catColors[post.category] ?? "bg-gray-100 text-gray-600"}`}>
             {post.category}
           </span>
           {post.isFeatured && (
-            <span className="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-widest bg-emerald text-white">
+            <span className="px-3 py-1 rounded-full text-xs font-bold bg-emerald text-white">
               Featured
             </span>
           )}
         </div>
 
-        <h1 className="text-4xl md:text-5xl font-black text-ink tracking-tight leading-tight mb-6">
+        <h1 className="font-display text-4xl md:text-5xl font-bold text-ink tracking-tight leading-tight mb-6">
           {post.title}
         </h1>
 
@@ -97,13 +97,13 @@ export default async function BlogPostPage({ params }: { params: Promise<PagePar
         <div className="space-y-10 text-ink-soft leading-relaxed">
           {post.challenge && (
             <div>
-              <h2 className="text-2xl font-black text-ink mb-4">The Biggest Challenge</h2>
+              <h2 className="text-2xl font-bold text-ink mb-4">The Biggest Challenge</h2>
               <p className="text-lg leading-relaxed">{post.challenge}</p>
             </div>
           )}
           {post.outcome && (
             <div>
-              <h2 className="text-2xl font-black text-ink mb-4">The Result</h2>
+              <h2 className="text-2xl font-bold text-ink mb-4">The Result</h2>
               <p className="text-lg leading-relaxed">{post.outcome}</p>
             </div>
           )}
@@ -115,7 +115,7 @@ export default async function BlogPostPage({ params }: { params: Promise<PagePar
 
       <section className="bg-mint py-16 px-8 mt-8">
         <div className="max-w-3xl mx-auto text-center">
-          <h2 className="text-3xl font-black text-ink mb-3">Have a story to share?</h2>
+          <h2 className="font-display text-3xl font-bold text-ink mb-3">Have a story to share?</h2>
           <p className="text-ink-soft mb-6">Share your founder journey with Pakistan&apos;s startup community.</p>
           <Link href="/blog/submit" className="px-8 py-3 bg-emerald text-white rounded-lg font-bold hover:bg-emerald-hover transition-all inline-flex items-center gap-2">
             <Icon name="edit" className="text-sm" />

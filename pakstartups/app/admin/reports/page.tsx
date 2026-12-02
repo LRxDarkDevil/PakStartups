@@ -169,17 +169,17 @@ export default function ReportsManagementPage() {
   return (
     <div className="p-8 space-y-8">
       <div className="flex flex-col gap-1">
-        <h2 className="text-3xl font-extrabold text-ink tracking-tight">Platform Analytics</h2>
+        <h2 className="font-display text-3xl font-extrabold text-ink tracking-tight">Platform Analytics</h2>
         <p className="text-ink-soft font-medium">Live ecosystem metrics from Firestore.</p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         {loading
           ? [...Array(4)].map((_, index) => (
-              <div key={index} className="bg-white p-6 rounded-xl border border-line-strong/20 shadow-sm animate-pulse h-28" />
+              <div key={index} className="bg-surface p-6 rounded-xl border border-line-strong/20 shadow-sm animate-pulse h-28" />
             ))
           : metrics.map((metric) => (
-              <div key={metric.label} className="bg-white p-6 rounded-xl border border-line-strong/20 shadow-sm flex flex-col gap-3 hover:shadow-md transition-shadow">
+              <div key={metric.label} className="bg-surface p-6 rounded-xl border border-line-strong/20 shadow-sm flex flex-col gap-3 hover:shadow-md transition-shadow">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-semibold uppercase tracking-widest text-ink-soft">{metric.label}</span>
                   <div className="w-8 h-8 bg-mint rounded-lg flex items-center justify-center">
@@ -187,14 +187,14 @@ export default function ReportsManagementPage() {
                   </div>
                 </div>
                 <div className="flex items-end gap-3">
-                  <span className="text-4xl font-black text-emerald">{metric.value}</span>
+                  <span className="font-display text-4xl font-bold text-emerald">{metric.value}</span>
                   <span className="text-sm font-bold text-emerald-hover bg-mint px-2 py-0.5 rounded-full mb-1">{metric.growth}</span>
                 </div>
               </div>
             ))}
       </div>
 
-      <div className="bg-white rounded-xl border border-line-strong/20 p-6 shadow-sm">
+      <div className="bg-surface rounded-xl border border-line-strong/20 p-6 shadow-sm">
         <div className="flex items-center justify-between mb-6">
           <div>
             <h3 className="text-lg font-bold text-ink">Monthly Growth</h3>
@@ -235,7 +235,7 @@ export default function ReportsManagementPage() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-white rounded-xl border border-line-strong/20 p-6 shadow-sm">
+        <div className="bg-surface rounded-xl border border-line-strong/20 p-6 shadow-sm">
           <h3 className="text-lg font-bold text-ink mb-5">Top Startup Categories</h3>
           <div className="space-y-3">
             {topCategories.map((category) => (
@@ -252,7 +252,7 @@ export default function ReportsManagementPage() {
           </div>
         </div>
 
-        <div className="bg-white rounded-xl border border-line-strong/20 p-6 shadow-sm">
+        <div className="bg-surface rounded-xl border border-line-strong/20 p-6 shadow-sm">
           <h3 className="text-lg font-bold text-ink mb-5">Region Distribution</h3>
           <div className="space-y-3">
             {regionDistribution.map((item) => (

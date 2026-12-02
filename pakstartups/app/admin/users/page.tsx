@@ -77,7 +77,7 @@ function UserManagementContent() {
   return (
     <div className="p-8 space-y-8">
       <div className="flex flex-col gap-1">
-        <h2 className="text-3xl font-extrabold text-ink tracking-tight">User Management</h2>
+        <h2 className="font-display text-3xl font-extrabold text-ink tracking-tight">User Management</h2>
         <p className="text-ink-soft font-medium">Manage all platform members, their roles, and statuses. Click any user to view full details.</p>
       </div>
 
@@ -85,7 +85,7 @@ function UserManagementContent() {
       <div className="flex items-center relative w-72">
         <Icon name="search" className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-soft text-sm" />
         <input
-          className="w-full bg-white border border-line-strong/20 rounded-lg py-2 pl-9 pr-4 text-sm focus:ring-1 focus:ring-emerald outline-none placeholder:text-ink-soft/60 shadow-sm"
+          className="w-full bg-surface border border-line-strong/20 rounded-lg py-2 pl-9 pr-4 text-sm focus:ring-1 focus:ring-emerald outline-none placeholder:text-ink-soft/60 shadow-sm"
           placeholder="Search by name or email"
           type="text"
           value={search}
@@ -94,14 +94,14 @@ function UserManagementContent() {
       </div>
 
       {/* Table */}
-      <div className="overflow-hidden bg-white border border-line-strong/20 rounded-xl">
+      <div className="overflow-hidden bg-surface border border-line-strong/20 rounded-xl">
         {loading ? (
           <div className="p-12 text-center">
             <span className="inline-block w-8 h-8 border-4 border-emerald/20 border-t-emerald rounded-full animate-spin" />
           </div>
         ) : filtered.length === 0 ? (
           <div className="p-16 text-center">
-            <Icon name="person_off" className="text-5xl text-line-strong" />
+            <Icon name="person_off" className="font-display text-5xl text-line-strong" />
             <p className="text-ink-soft mt-2">{search ? "No users match your search." : "No users registered yet."}</p>
           </div>
         ) : (
@@ -162,7 +162,7 @@ function UserManagementContent() {
                           <Icon name={updating.has(user.id) ? "progress_activity" : "manage_accounts"} className="text-[20px]" />
                         </button>
                         {openDropdown === user.id && (
-                          <div className="absolute right-0 top-9 z-50 w-44 bg-white rounded-xl shadow-2xl border border-line overflow-hidden text-left">
+                          <div className="absolute right-0 top-9 z-50 w-44 bg-surface rounded-xl shadow-2xl border border-line overflow-hidden text-left">
                             <p className="px-3 py-2 text-[10px] font-bold uppercase tracking-widest text-muted border-b border-line">
                               Change role to
                             </p>

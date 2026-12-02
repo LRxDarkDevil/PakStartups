@@ -304,26 +304,26 @@ export default function AdminEventsPage() {
     }
   };
 
-  const fieldClass = "w-full rounded-lg border border-line-strong bg-white px-4 py-3 text-ink focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-mint disabled:bg-sand";
+  const fieldClass = "w-full rounded-lg border border-line-strong bg-surface px-4 py-3 text-ink focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-mint disabled:bg-sand";
 
   return (
     <div className="space-y-8 p-5 sm:p-8">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h2 className="text-3xl font-extrabold tracking-tight text-ink">Events Management</h2>
+          <h2 className="font-display text-3xl font-extrabold tracking-tight text-ink">Events Management</h2>
           <p className="mt-1 font-medium text-ink-soft">Create, review, edit, approve, and feature community event submissions.</p>
         </div>
         <button type="button" onClick={openCreate} className="min-h-11 rounded-lg bg-emerald px-5 py-3 font-bold text-white transition hover:bg-emerald-deep focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-mint motion-reduce:transition-none">Create event</button>
       </div>
 
-      {message && <p role="status" className="rounded-xl border border-mint-soft bg-white p-4 font-semibold text-emerald">{message}</p>}
+      {message && <p role="status" className="rounded-xl border border-mint-soft bg-surface p-4 font-semibold text-emerald">{message}</p>}
 
       {editorOpen && (
         <section aria-labelledby="event-editor-heading" className="rounded-2xl border border-line-strong bg-paper p-5 sm:p-8">
           <div className="flex items-start justify-between gap-4">
             <div>
               <p className="text-sm font-bold uppercase tracking-widest text-emerald">{editingId ? "Edit event" : "New event"}</p>
-              <h3 id="event-editor-heading" className="mt-1 text-2xl font-black text-ink">Expanded event details</h3>
+              <h3 id="event-editor-heading" className="mt-1 text-2xl font-bold text-ink">Expanded event details</h3>
             </div>
             <button type="button" onClick={() => setEditorOpen(false)} className="min-h-11 rounded-lg px-3 font-bold text-emerald focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-mint">Close</button>
           </div>
@@ -386,11 +386,11 @@ export default function AdminEventsPage() {
         ))}
       </div>
 
-      <div className="overflow-x-auto rounded-xl border border-line-strong/20 bg-white">
+      <div className="overflow-x-auto rounded-xl border border-line-strong/20 bg-surface">
         {loading ? (
           <div className="p-12 text-center" aria-busy="true"><span className="inline-block h-8 w-8 animate-spin rounded-full border-4 border-emerald/20 border-t-emerald motion-reduce:animate-none" /><span className="sr-only">Loading events</span></div>
         ) : events.length === 0 ? (
-          <div className="p-16 text-center"><Icon name="event" className="text-5xl text-line-strong" /><p className="mt-2 text-ink-soft">No {tab} events found.</p></div>
+          <div className="p-16 text-center"><Icon name="event" className="font-display text-5xl text-line-strong" /><p className="mt-2 text-ink-soft">No {tab} events found.</p></div>
         ) : (
           <table className="w-full min-w-[900px] border-collapse text-left">
             <thead className="border-b border-line-strong/20 bg-paper"><tr>{["Title", "Organizer", "Type", "When", "State", "Status", "Actions"].map((heading) => <th key={heading} scope="col" className="px-6 py-4 text-xs font-semibold uppercase tracking-widest text-ink-soft">{heading}</th>)}</tr></thead>

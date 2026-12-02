@@ -76,9 +76,9 @@ export default function AdminDashboardPage() {
           ? [...Array(4)].map((_, i) => <div key={i} className="h-20 bg-line rounded-xl animate-pulse" />)
           : stats.map((s) => (
             <div key={s.label} className={`${s.color} rounded-xl p-5 flex items-center gap-4`}>
-              <Icon name={s.icon} className="text-emerald text-3xl" />
+              <Icon name={s.icon} className="font-display text-emerald text-3xl" />
               <div>
-                <p className="text-2xl font-black text-ink">{s.value}</p>
+                <p className="text-2xl font-bold text-ink">{s.value}</p>
                 <p className="text-xs font-bold text-ink-soft">{s.label}</p>
               </div>
             </div>
@@ -88,19 +88,19 @@ export default function AdminDashboardPage() {
 
       {/* Page Header */}
       <div className="flex flex-col gap-1">
-        <h2 className="text-3xl font-extrabold text-ink tracking-tight">Startup Approval Queue</h2>
+        <h2 className="font-display text-3xl font-extrabold text-ink tracking-tight">Startup Approval Queue</h2>
         <p className="text-ink-soft font-medium">Review pending startup submissions before they go live. Click any row to view full details.</p>
       </div>
 
       {/* Table */}
-      <div className="overflow-hidden bg-white border border-line-strong/20 rounded-xl">
+      <div className="overflow-hidden bg-surface border border-line-strong/20 rounded-xl">
         {loading ? (
           <div className="p-12 text-center">
             <span className="inline-block w-8 h-8 border-4 border-emerald/20 border-t-emerald rounded-full animate-spin" />
           </div>
         ) : queue.length === 0 ? (
           <div className="p-16 text-center">
-            <Icon name="check_circle" className="text-5xl text-line-strong mb-3" />
+            <Icon name="check_circle" className="font-display text-5xl text-line-strong mb-3" />
             <h3 className="text-xl font-bold text-ink">Queue is empty</h3>
             <p className="text-ink-soft mt-1">All startup submissions have been reviewed.</p>
           </div>

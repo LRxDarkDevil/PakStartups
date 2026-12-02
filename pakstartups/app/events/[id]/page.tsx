@@ -34,6 +34,11 @@ function normalizeEventId(value: string) {
 
 const loadEvent = cache(async (eventId: string) => getPublicEventById(eventId));
 
+/** Evaluated per request on the server. */
+function isPastEvent(event: EventItem) {
+  return event.status === "past" || Boolean(event.dateTs && event.dateTs.toMillis() < Date.now());
+}
+
 function eventUrl(eventId: string) {
   return `${siteUrl}/events/${encodeURIComponent(eventId)}`;
 }
@@ -121,7 +126,7 @@ export default async function EventDetailPage({ params }: EventPageProps) {
     ? "Online event"
     : formatLocation({ city: event.city, region: event.region }) || event.location || "Venue to be announced";
   const lifecycleLabel = formatLifecycleLabel(event);
-  const isPast = event.status === "past" || Boolean(event.dateTs && event.dateTs.toMillis() < Date.now());
+  const isPast = isPastEvent(event);
   const registrationDeadline = event.registrationDeadlineTs?.toDate().toISOString();
   const eventStartsAt = event.dateTs?.toDate().toISOString();
 
@@ -144,27 +149,27 @@ export default async function EventDetailPage({ params }: EventPageProps) {
           aria-labelledby="event-update-heading"
           className={`mb-6 rounded-2xl border p-5 ${event.updateState === "cancelled" ? "border-red-300 bg-red-50 text-red-900" : "border-amber-300 bg-amber-50 text-amber-950"}`}
         >
-          <h2 id="event-update-heading" className="text-lg font-black">{lifecycleLabel}</h2>
+          <h2 id="event-update-heading" className="text-lg font-bold">{lifecycleLabel}</h2>
           <p className="mt-1 leading-7">{event.updateMessage || "The organizer changed this event. Review the current schedule and registration details before making plans."}</p>
         </section>
       )}
 
-      <article className="overflow-hidden rounded-3xl border border-mint-soft bg-white shadow-sm">
+      <article className="overflow-hidden rounded-3xl border border-mint-soft bg-surface shadow-sm">
         <header className="border-b border-mint-soft bg-paper p-6 sm:p-10 lg:p-12">
           <div className="flex flex-wrap gap-2 text-xs font-bold uppercase tracking-wide text-emerald">
             <span className="rounded-full bg-mint px-3 py-1">{event.type}</span>
-            <span className="rounded-full bg-white px-3 py-1">{lifecycleLabel}</span>
-            {event.isFeatured && <span className="rounded-full bg-white px-3 py-1">Featured</span>}
-            {isPast && <span className="rounded-full bg-white px-3 py-1">Past event</span>}
+            <span className="rounded-full bg-surface px-3 py-1">{lifecycleLabel}</span>
+            {event.isFeatured && <span className="rounded-full bg-surface px-3 py-1">Featured</span>}
+            {isPast && <span className="rounded-full bg-surface px-3 py-1">Past event</span>}
           </div>
-          <h1 className="mt-5 max-w-4xl text-3xl font-black tracking-tight text-ink sm:text-5xl lg:text-6xl">{event.title}</h1>
+          <h1 className="font-display mt-5 max-w-4xl text-3xl font-bold tracking-tight text-ink sm:text-5xl lg:text-6xl">{event.title}</h1>
           <p className="mt-5 max-w-4xl whitespace-pre-line text-lg leading-8 text-ink-soft">{event.desc}</p>
         </header>
 
         <div className="grid gap-10 p-6 sm:p-10 lg:grid-cols-[minmax(0,1fr)_320px] lg:p-12">
           <div className="min-w-0 space-y-10">
             <section aria-labelledby="event-information-heading">
-              <h2 id="event-information-heading" className="text-2xl font-black text-ink">Event information</h2>
+              <h2 id="event-information-heading" className="text-2xl font-bold text-ink">Event information</h2>
               <dl className="mt-6 grid gap-6 sm:grid-cols-2">
                 <div>
                   <dt className="text-sm font-bold text-muted">Date, time and timezone</dt>
@@ -198,7 +203,7 @@ export default async function EventDetailPage({ params }: EventPageProps) {
 
             {event.isOnline && (
               <section aria-labelledby="online-access-heading" className="rounded-2xl border border-mint-soft bg-paper p-5 sm:p-6">
-                <h2 id="online-access-heading" className="text-xl font-black text-ink">Online access</h2>
+                <h2 id="online-access-heading" className="text-xl font-bold text-ink">Online access</h2>
                 <p className="mt-2 leading-7 text-ink-soft">{event.onlineAccessPolicy || "Access instructions will be shared by the organizer with registered attendees."}</p>
                 <p className="mt-2 text-sm text-muted">Private meeting links are not published on this public page.</p>
               </section>
@@ -206,11 +211,11 @@ export default async function EventDetailPage({ params }: EventPageProps) {
 
             {event.agenda?.length ? (
               <section aria-labelledby="agenda-heading">
-                <h2 id="agenda-heading" className="text-2xl font-black text-ink">Agenda</h2>
+                <h2 id="agenda-heading" className="text-2xl font-bold text-ink">Agenda</h2>
                 <ol className="mt-5 space-y-3">
                   {event.agenda.map((item, index) => (
                     <li key={`${item}-${index}`} className="flex gap-4 rounded-xl border border-mint-soft bg-paper p-4">
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-mint text-sm font-black text-emerald">{index + 1}</span>
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-mint text-sm font-bold text-emerald">{index + 1}</span>
                       <span className="pt-1 leading-7 text-ink">{item}</span>
                     </li>
                   ))}
@@ -220,11 +225,11 @@ export default async function EventDetailPage({ params }: EventPageProps) {
 
             {event.speakers?.length ? (
               <section aria-labelledby="speakers-heading">
-                <h2 id="speakers-heading" className="text-2xl font-black text-ink">Speakers</h2>
+                <h2 id="speakers-heading" className="text-2xl font-bold text-ink">Speakers</h2>
                 <ul className="mt-5 grid gap-4 sm:grid-cols-2">
                   {event.speakers.map((speaker, index) => (
                     <li key={`${speaker.name}-${index}`} className="rounded-xl border border-mint-soft p-5">
-                      <p className="font-black text-ink">{speaker.name}</p>
+                      <p className="font-bold text-ink">{speaker.name}</p>
                       {(speaker.role || speaker.organization) && (
                         <p className="mt-1 text-sm text-muted">{[speaker.role, speaker.organization].filter(Boolean).join(" · ")}</p>
                       )}
@@ -235,14 +240,14 @@ export default async function EventDetailPage({ params }: EventPageProps) {
             ) : null}
 
             <section aria-labelledby="accessibility-heading">
-              <h2 id="accessibility-heading" className="text-2xl font-black text-ink">Accessibility</h2>
+              <h2 id="accessibility-heading" className="text-2xl font-bold text-ink">Accessibility</h2>
               <p className="mt-3 leading-7 text-ink-soft">
                 {event.accessibilityDetails || "No specific accessibility arrangements have been listed. Contact the organizer before registering if you need an accommodation."}
               </p>
             </section>
 
             <section aria-labelledby="organizer-heading" className="rounded-2xl border border-mint-soft bg-paper p-5 sm:p-6">
-              <h2 id="organizer-heading" className="text-2xl font-black text-ink">Organizer</h2>
+              <h2 id="organizer-heading" className="text-2xl font-bold text-ink">Organizer</h2>
               <p className="mt-3 text-lg font-bold text-ink">{event.organizerName || "PakStartups community organizer"}</p>
               <p className="mt-2 leading-7 text-ink-soft">This community-submitted event was reviewed before publication. PakStartups does not independently guarantee organizer claims, schedules, or external booking terms.</p>
               {event.organizerId && (
@@ -276,8 +281,8 @@ export default async function EventDetailPage({ params }: EventPageProps) {
       <section aria-labelledby="related-events-heading" className="mt-12 sm:mt-16">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-sm font-bold uppercase tracking-widest text-emerald">Keep discovering</p>
-            <h2 id="related-events-heading" className="mt-2 text-3xl font-black text-ink">Related upcoming events</h2>
+            <p className="text-sm font-bold text-emerald">Keep discovering</p>
+            <h2 id="related-events-heading" className="font-display mt-2 text-3xl font-bold text-ink">Related upcoming events</h2>
           </div>
           <Link href="/events" className="rounded-md font-bold text-emerald focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-mint">Browse all events →</Link>
         </div>
@@ -285,9 +290,9 @@ export default async function EventDetailPage({ params }: EventPageProps) {
         {relatedEvents.length ? (
           <div className="mt-6 grid gap-5 md:grid-cols-3">
             {relatedEvents.map((related) => (
-              <article key={related.id} className="rounded-2xl border border-mint-soft bg-white p-6 transition hover:-translate-y-1 hover:shadow-md motion-reduce:transform-none motion-reduce:transition-none">
+              <article key={related.id} className="rounded-2xl border border-mint-soft bg-surface p-6 transition hover:-translate-y-1 hover:shadow-md motion-reduce:transform-none motion-reduce:transition-none">
                 <p className="text-xs font-bold uppercase tracking-wide text-emerald">{related.type}</p>
-                <h3 className="mt-2 text-xl font-black text-ink">
+                <h3 className="mt-2 text-xl font-bold text-ink">
                   <Link href={`/events/${encodeURIComponent(related.id ?? "")}`} className="rounded-sm focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-mint">{related.title}</Link>
                 </h3>
                 <p className="mt-3 text-sm leading-6 text-muted">{formatEventDate(related)}</p>
@@ -296,7 +301,7 @@ export default async function EventDetailPage({ params }: EventPageProps) {
             ))}
           </div>
         ) : (
-          <div className="mt-6 rounded-2xl border border-dashed border-line-strong bg-white p-8 text-ink-soft">
+          <div className="mt-6 rounded-2xl border border-dashed border-line-strong bg-surface p-8 text-ink-soft">
             No related upcoming events are available yet. Browse the event directory for new listings.
           </div>
         )}

@@ -84,8 +84,8 @@ export default function SubmitBlogPage() {
     return (
       <main className="max-w-3xl mx-auto px-6 md:px-8 py-16">
         <div className="bg-mint-soft border border-mint rounded-2xl p-8 text-center">
-          <Icon name="check_circle" className="text-5xl text-emerald mb-4" />
-          <h1 className="text-3xl font-black text-ink">Story submitted!</h1>
+          <Icon name="check_circle" className="font-display text-5xl text-emerald mb-4" />
+          <h1 className="font-display text-3xl font-bold text-ink">Story submitted!</h1>
           <p className="mt-3 text-ink-soft">
             Thank you for sharing your journey. Our team will review it and publish it on the blog.
           </p>
@@ -108,7 +108,7 @@ export default function SubmitBlogPage() {
         ← Back to Blog
       </Link>
 
-      <h1 className="text-4xl font-black text-ink">Submit Your Story</h1>
+      <h1 className="font-display text-4xl font-bold text-ink">Submit Your Story</h1>
       <p className="mt-3 text-ink-soft">
         Share lessons, milestones, and outcomes so the community can learn from real founder stories.
       </p>
@@ -125,7 +125,7 @@ export default function SubmitBlogPage() {
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="mt-8 space-y-4 bg-white border border-mint-soft rounded-2xl p-6 md:p-8">
+      <form onSubmit={handleSubmit} className="mt-8 space-y-4 bg-surface border border-mint-soft rounded-2xl p-6 md:p-8">
         <input
           value={form.title}
           onChange={(e) => updateField("title", e.target.value)}
