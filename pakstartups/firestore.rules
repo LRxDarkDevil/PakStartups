@@ -167,7 +167,11 @@ service cloud.firestore {
     // Approved listings are public. Pending/rejected listings are visible only to
     // their owner and admins. Public queries must filter status == 'approved'.
     match /startups/{startupId} {
-      allow read: if resource.data.status == 'approved'
+      allow get: if resource == null
+        || resource.data.status == 'approved'
+        || isOwner(resource.data.ownerId)
+        || isAdmin();
+      allow list: if resource.data.status == 'approved'
         || isOwner(resource.data.ownerId)
         || isAdmin();
 
@@ -184,8 +188,9 @@ service cloud.firestore {
           'name', 'tagline', 'desc', 'stage', 'declaredStage', 'category', 'slug', 'logo', 'website',
           'links', 'city', 'country', 'countryCode', 'regionId', 'region', 'ownerId', 'ownerName',
           'status', 'recordType', 'views', 'teamSize', 'founders', 'team', 'helpTags', 'linkedin',
-          'progressSnapshot', 'createdAt', 'updatedAt'
+          'progressSnapshot', 'schemaVersion', 'createdAt', 'updatedAt'
         ])
+        && (!('schemaVersion' in request.resource.data) || request.resource.data.schemaVersion is int)
         // The slug must be reserved for this startup in the same batch.
         && getAfter(/databases/$(database)/documents/startupSlugs/$(request.resource.data.slug)).data.startupId == startupId
         // A private workspace with this id must belong to the same founder.
@@ -240,7 +245,7 @@ service cloud.firestore {
       function validWorkspace(d) {
         return d.keys().hasOnly([
             'ownerUid', 'draftProfile', 'guideVersion', 'lastTaskId', 'counts',
-            'shareProgress', 'lastActivityAt', 'createdAt', 'updatedAt'
+            'shareProgress', 'schemaVersion', 'lastActivityAt', 'createdAt', 'updatedAt'
           ])
           && d.ownerUid is string
           && d.draftProfile is map
@@ -249,10 +254,12 @@ service cloud.firestore {
           && d.guideVersion is string
           && (!('lastTaskId' in d) || d.lastTaskId == null || d.lastTaskId in taskIds())
           && (!('counts' in d) || d.counts is map)
-          && (!('shareProgress' in d) || d.shareProgress is bool);
+          && (!('shareProgress' in d) || d.shareProgress is bool)
+          && (!('schemaVersion' in d) || d.schemaVersion is int);
       }
 
-      allow read: if isAuth() && (resource.data.ownerUid == request.auth.uid || isAdmin());
+      allow get: if isAuth() && (resource == null || resource.data.ownerUid == request.auth.uid || isAdmin());
+      allow list: if isAuth() && (resource.data.ownerUid == request.auth.uid || isAdmin());
       allow create: if isAuth()
         && request.resource.data.ownerUid == request.auth.uid
         && validWorkspace(request.resource.data)
@@ -261,7 +268,7 @@ service cloud.firestore {
             || get(/databases/$(database)/documents/startups/$(wsId)).data.ownerId == request.auth.uid);
       allow update: if isOwner(resource.data.ownerUid)
         && request.resource.data.ownerUid == resource.data.ownerUid
-        && noneChanged(['createdAt'])
+        && noneChanged(['createdAt', 'schemaVersion'])
         && validWorkspace(request.resource.data);
       allow delete: if isOwner(resource.data.ownerUid);
 
@@ -337,7 +344,8 @@ service cloud.firestore {
           && (d.kind != 'claim' || validString(d.payload.reason, 10, 1000));
       }
 
-      allow read: if isAuth() && (resource.data.ownerUid == request.auth.uid || isAdmin());
+      allow get: if isAuth() && (resource == null || resource.data.ownerUid == request.auth.uid || isAdmin());
+      allow list: if isAuth() && (resource.data.ownerUid == request.auth.uid || isAdmin());
       allow create: if isAuth()
         && request.resource.data.ownerUid == request.auth.uid
         && request.resource.data.status == 'pending'
@@ -486,6 +494,11 @@ service cloud.firestore {
     }
     match /ideaResources/{resourceId} {
       allow read, write: if isAdmin();
+    }
+
+    // ─── DB migrations ledger (Admin SDK only) ───────────────────────────────
+    match /_migrations/{migrationId} {
+      allow read, write: if false;
     }
   }
 }

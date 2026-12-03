@@ -21,11 +21,22 @@ npm run lint                     # ESLint (React Compiler rules are on)
 npm run test:journey             # guide/progress maths
 npm run test:startup-validation  # listing validation
 npm run test:startup-rules       # string checks on firestore.rules
+npm run test:migrations          # migration registry, legacy upgrader, rules guards
 npm run test:event-detail
 npm run test:event-announcement
+npm run migrate:status           # show applied/pending Firestore DB migrations
+npm run migrate:dry-run          # preview pending DB migrations without writing
+npm run migrate:up               # apply pending DB migrations (requires Admin creds)
 ```
 
 Never run `db:clear` or seed scripts against production.
+
+### Database & Rules Migration Process
+Whenever a change alters Firestore document schemas, required fields, or `firestore.rules`:
+1. Keep read-time hydration backwards-compatible (`lib/migrations/`), so existing documents never crash before or during a rollout.
+2. Add a new versioned, idempotent migration in `scripts/migrations/NNNN_<name>.ts` and register it in `scripts/migrations/index.ts`.
+3. Update `firestore.rules` (ensuring `allow get` handles `resource == null` when probing non-existent docs, and `valid*` allowlists permit `schemaVersion`).
+4. Run `npm run test:migrations` and `npm run test:startup-rules`, back up Firestore, deploy rules, run `npm run migrate:dry-run` then `npm run migrate:up`, and deploy the app.
 
 ## Architecture
 

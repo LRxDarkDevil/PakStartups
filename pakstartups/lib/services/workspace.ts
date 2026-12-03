@@ -8,8 +8,16 @@ import {
 } from "firebase/firestore";
 import { db } from "@/lib/firebase/config";
 import { createCanonicalLocation, type RegionId } from "@/lib/location";
-import { GUIDE_VERSION, TASK_IDS, getTask, type DeclaredStage, mapLegacyStage } from "@/lib/journey/tasks";
+import { GUIDE_VERSION, TASK_IDS, getTask, type DeclaredStage } from "@/lib/journey/tasks";
 import { computeProgress, countsFor, validateTaskState, type TaskMap, type TaskState, type TaskStatus } from "@/lib/journey/progress";
+import {
+  asTrimmedString,
+  buildDraftProfileFromStartup,
+  CURRENT_STARTUP_SCHEMA_VERSION,
+  CURRENT_WORKSPACE_SCHEMA_VERSION,
+  normalizeHelpTags,
+  normalizeTeam,
+} from "@/lib/migrations/legacyStartup";
 import { slugify } from "@/lib/validations/startup";
 import type { Startup, TeamMember } from "./startups";
 
@@ -35,6 +43,7 @@ export type Workspace = {
   lastTaskId?: string | null;
   counts?: { done: number; applicable: number; notApplicable: number; inProgress: number };
   shareProgress?: boolean;
+  schemaVersion?: number;
   lastActivityAt?: { toDate?: () => Date } | null;
   createdAt?: unknown;
   updatedAt?: unknown;
@@ -49,18 +58,20 @@ function clean<T extends Record<string, unknown>>(obj: T): T {
 }
 
 function cleanDraft(d: DraftProfile): DraftProfile {
+  const team = normalizeTeam(d.team);
+  const helpTags = normalizeHelpTags(d.helpTags);
   return clean({
-    name: d.name.trim().slice(0, 100),
-    tagline: d.tagline?.trim().slice(0, 140),
-    desc: d.desc?.trim().slice(0, 2000),
+    name: asTrimmedString(d.name, 100) || "Untitled startup",
+    tagline: asTrimmedString(d.tagline, 140),
+    desc: asTrimmedString(d.desc, 2000),
     declaredStage: d.declaredStage,
-    category: d.category,
-    city: d.city?.trim().slice(0, 120),
+    category: asTrimmedString(d.category, 80),
+    city: asTrimmedString(d.city, 120),
     regionId: d.regionId,
-    website: d.website?.trim(),
-    linkedin: d.linkedin?.trim(),
-    team: d.team?.slice(0, 10).map((m) => ({ name: m.name.trim().slice(0, 80), role: m.role.trim().slice(0, 60) })),
-    helpTags: d.helpTags?.slice(0, 5),
+    website: asTrimmedString(d.website, 300),
+    linkedin: asTrimmedString(d.linkedin, 300),
+    team: d.team ? team : undefined,
+    helpTags: d.helpTags ? helpTags : undefined,
   });
 }
 
@@ -74,6 +85,7 @@ export async function createWorkspace(ownerUid: string, draft: DraftProfile): Pr
     lastTaskId: null,
     counts: { done: 0, applicable: 20, notApplicable: 0, inProgress: 0 },
     shareProgress: false,
+    schemaVersion: CURRENT_WORKSPACE_SCHEMA_VERSION,
     lastActivityAt: serverTimestamp(),
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
@@ -85,25 +97,22 @@ export async function createWorkspace(ownerUid: string, draft: DraftProfile): Pr
 export async function openWorkspaceForStartup(startup: Startup, ownerUid: string): Promise<string> {
   if (!startup.id) throw new Error("Missing startup id");
   const ref = doc(db, WS, startup.id);
-  const snap = await getDoc(ref);
-  if (snap.exists()) return startup.id;
+  try {
+    const snap = await getDoc(ref);
+    if (snap.exists()) return startup.id;
+  } catch (err) {
+    // Allow fallback creation if rules disallow reading non-existent docs.
+    const code = (err as { code?: string })?.code;
+    if (code !== "permission-denied") throw err;
+  }
   await setDoc(ref, {
     ownerUid,
-    draftProfile: cleanDraft({
-      name: startup.name,
-      tagline: startup.tagline,
-      desc: startup.desc,
-      declaredStage: mapLegacyStage(startup.declaredStage || startup.stage) ?? undefined,
-      category: startup.category,
-      city: startup.city,
-      regionId: startup.regionId,
-      website: startup.website,
-      helpTags: startup.helpTags,
-    }),
+    draftProfile: cleanDraft(buildDraftProfileFromStartup(startup as Record<string, unknown>)),
     guideVersion: GUIDE_VERSION,
     lastTaskId: null,
     counts: { done: 0, applicable: 20, notApplicable: 0, inProgress: 0 },
     shareProgress: false,
+    schemaVersion: CURRENT_WORKSPACE_SCHEMA_VERSION,
     lastActivityAt: serverTimestamp(),
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
@@ -299,6 +308,7 @@ export async function publishListing(ws: Workspace, uid: string, input: ListingI
     teamSize: String(Math.max(1, input.team.length)),
     helpTags: input.helpTags,
     progressSnapshot: p ? { done: p.done, applicable: p.applicable, guideVersion: GUIDE_VERSION } : null,
+    schemaVersion: CURRENT_STARTUP_SCHEMA_VERSION,
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
   }));

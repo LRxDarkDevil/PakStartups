@@ -37,7 +37,10 @@ yarn-error.log*
 .vercel
 
 # seed scripts — contain hardcoded data for one-time Firestore population
-/scripts/
+/scripts/*
+!/scripts/migrate.ts
+!/scripts/migrations/
+!/scripts/test-migrations.ts
 
 # typescript
 *.tsbuildinfo

@@ -27,10 +27,11 @@ Ideas, Match and B2B were removed. Old URLs redirect (`next.config.ts`); their c
    - Workspace id equals the startup id.
 3. **No rate limiting.** There is no durable shared store. Abuse is limited by sign-in, rule size caps and moderation before anything is public. Add App Check and a limiter before opening anonymous writes.
 4. **Evidence is text only.** There are no workspace file uploads, so there are no private media to protect. Avatar and logo uploads are public images.
-5. **Migration is lazy.**
-   - An existing listing gets an empty workspace the first time its owner clicks "Open workspace" on `/dashboard`. No completion is backfilled.
+5. **Versioned DB migrations + lazy fallback.**
+   - Versioned Firestore migrations live in `scripts/migrations/` with a CLI runner (`scripts/migrate.ts`) that records applied migrations in `_migrations/{id}` (Admin SDK only).
+   - `0001_canonical_regions`, `0002_backfill_public_profiles`, and `0003_revival_startup_workspaces_and_slugs` backfill canonical locations, `publicProfiles`, `startupSlugs`, and missing `startupWorkspaces` for existing pre-revival listings (`schemaVersion: 2` on `startups`, `schemaVersion: 1` on `startupWorkspaces`).
+   - Read-time hydration (`lib/migrations/legacyStartup.ts`) and lazy `openWorkspaceForStartup` remain as a zero-downtime safety net if a listing is opened before `migrate:up` runs.
    - Legacy stages: `MVP` is mapped to "Building MVP"; `Growth` and `Scaling` stay as they are, and the listing form asks the founder to choose.
-   - `scripts/backfill-public-profiles.ts` (supports `--dry-run`) creates `publicProfiles` for existing users who aren't private. Run it once after deploying the rules.
    - There is no feature flag or canary. The branch replaces the old UI wholesale.
 6. **Notifications are in-app only.** Moderation decisions write a `notifications` doc. There is no email; settings say so plainly.
 7. **The knowledge hub is folded into `/resources`.** `/knowledge/*` redirects there. Official links come from `tasks.ts`; community entries come from `knowledgeResources`.

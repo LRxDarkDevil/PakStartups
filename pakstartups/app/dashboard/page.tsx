@@ -83,8 +83,14 @@ function Dashboard({ user }: { user: User }) {
     try {
       const id = await openWorkspaceForStartup(s, user.uid);
       router.push(`/dashboard/startups/${id}`);
-    } catch {
-      setError("We couldn't open a workspace for that listing. Try again in a moment.");
+    } catch (err) {
+      console.error("Failed to open workspace for listing:", err);
+      const code = (err as { code?: string })?.code;
+      setError(
+        code === "permission-denied"
+          ? "We couldn't open a workspace for that listing because database permissions need to be updated."
+          : "We couldn't open a workspace for that listing. Try again in a moment."
+      );
       setOpening(null);
     }
   };

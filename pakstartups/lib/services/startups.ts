@@ -8,10 +8,10 @@ import {
 } from "firebase/firestore";
 import { db } from "@/lib/firebase/config";
 import {
-  createCanonicalLocation,
   type CanonicalLocation,
   type RegionId,
 } from "@/lib/location";
+import { upgradeStartupRecord } from "@/lib/migrations/legacyStartup";
 
 export const STARTUP_RECORD_TYPES = [
   "verified",
@@ -62,6 +62,7 @@ export type Startup = {
   team?: TeamMember[];
   helpTags?: string[];
   progressSnapshot?: ProgressSnapshot | null;
+  schemaVersion?: number;
   lastPublicActivityAt?: unknown;
   createdAt?: unknown;
   updatedAt?: unknown;
@@ -81,14 +82,11 @@ const PUBLIC_RECORD_TYPES = new Set<StartupRecordType>([
 type StartupDocument = Omit<Startup, "id">;
 
 export function hydrateStartup(id: string, data: StartupDocument): Startup {
-  const canonical = createCanonicalLocation({ regionId: data.regionId, city: data.city });
+  const upgraded = upgradeStartupRecord(data as Record<string, unknown>);
   return {
     id,
     ...data,
-    country: data.country ?? canonical.country,
-    countryCode: data.countryCode ?? canonical.countryCode,
-    regionId: data.regionId ?? canonical.regionId,
-    region: data.region ?? canonical.region,
+    ...upgraded,
   };
 }
 

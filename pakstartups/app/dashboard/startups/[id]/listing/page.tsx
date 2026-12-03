@@ -18,6 +18,7 @@ import { DECLARED_STAGES, mapLegacyStage, type DeclaredStage } from "@/lib/journ
 import { validateStartupSubmission } from "@/lib/validations/startup";
 import { publishListing, updateDraftProfile, updateListing } from "@/lib/services/workspace";
 import type { TeamMember } from "@/lib/services/startups";
+import { normalizeTeam } from "@/lib/migrations/legacyStartup";
 import { isRegionId, type RegionId } from "@/lib/location";
 import { track } from "@/lib/analytics";
 
@@ -48,7 +49,7 @@ function initialForm(data: WorkspaceData): Form {
     city: l?.city ?? d.city ?? "",
     website: l?.website ?? d.website ?? "",
     linkedin: l?.linkedin ?? d.linkedin ?? "",
-    team: l?.team ?? d.team ?? [],
+    team: normalizeTeam(l?.team?.length ? l.team : d.team, l?.founders),
     helpTags: l?.helpTags ?? d.helpTags ?? [],
   };
 }
